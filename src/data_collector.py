@@ -33,7 +33,7 @@ SESSION = requests.Session()
 SESSION.headers.update({
     "User-Agent": (
         "Mozilla/5.0 (compatible; RAG-Research-Bot/1.0; "
-        "University Assignment; contact: student@university.edu)"
+        "research project; +https://github.com/Irosha-Ranaweera/cyber-incident-response-rag)"
     )
 })
 
@@ -179,7 +179,7 @@ def fetch_cisa_advisories(raw_dir: str, max_advisories: int = 40) -> List[Dict]:
     cache_path = Path(raw_dir) / "cisa_advisories.json"
     if cache_path.exists():
         logger.info("Loading CISA advisories from cache.")
-        return json.loads(cache_path.read_text())
+        return json.loads(cache_path.read_text(encoding="utf-8"))
 
     records = []
     try:
@@ -218,7 +218,7 @@ def fetch_cisa_advisories(raw_dir: str, max_advisories: int = 40) -> List[Dict]:
         logger.warning("No CISA records fetched. Using fallback.")
         records = _cisa_fallback()
 
-    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2))
+    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2),encoding="utf-8")
     logger.info("Saved %d CISA records.", len(records))
     return records
 
@@ -284,7 +284,7 @@ def fetch_stackexchange(raw_dir: str, pagesize: int = 100) -> List[Dict]:
     cache_path = Path(raw_dir) / "stackexchange_ir.json"
     if cache_path.exists():
         logger.info("Loading Stack Exchange data from cache.")
-        return json.loads(cache_path.read_text())
+        return json.loads(cache_path.read_text(encoding="utf-8"))
 
     records = []
     try:
@@ -356,7 +356,7 @@ def fetch_stackexchange(raw_dir: str, pagesize: int = 100) -> List[Dict]:
     if not records:
         records = _se_fallback()
 
-    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2))
+    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2),encoding="utf-8")
     logger.info("Saved %d Stack Exchange records.", len(records))
     return records
 
@@ -412,7 +412,7 @@ def fetch_mitre_attack(raw_dir: str) -> List[Dict]:
 
     if cache_path.exists():
         logger.info("Loading MITRE ATT&CK from cache.")
-        return json.loads(cache_path.read_text())
+        return json.loads(cache_path.read_text(encoding="utf-8"))
 
     stix_path = raw_dir / "enterprise-attack.json"
     if not stix_path.exists():
@@ -461,8 +461,8 @@ def fetch_mitre_attack(raw_dir: str) -> List[Dict]:
 
         # Only include enterprise techniques
         phases = [p.get("phase_name", "") for p in obj.get("kill_chain_phases", [])]
-        if not any("mitre-attack" in obj.get("id", "")):
-            pass  # keep all attack-patterns
+        # if not any("mitre-attack" in obj.get("id", "")):
+        #     pass  # keep all attack-patterns
 
         name = obj.get("name", "")
         description = obj.get("description", "")
@@ -496,6 +496,6 @@ def fetch_mitre_attack(raw_dir: str) -> List[Dict]:
             "section": f"{ext_id}: {name}",
         })
 
-    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2))
+    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2),encoding="utf-8")
     logger.info("Extracted %d ATT&CK technique records.", len(records))
     return records
