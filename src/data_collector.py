@@ -1,0 +1,501 @@
+"""
+data_collector.py
+-----------------
+Utilities for fetching raw data from each of the four sources:
+  1. NIST SP 800-61r2 (PDF)
+  2. CISA Cybersecurity Advisories (HTML scraping)
+  3. Stack Exchange Information Security API
+  4. MITRE ATT&CK STIX JSON
+
+All functions return a list of dicts with at minimum:
+  { "text": str, "source": str, "url": str, "date": str }
+"""
+
+import os
+import json
+import time
+import re
+import logging
+from pathlib import Path
+from typing import List, Dict, Optional
+
+import requests
+from bs4 import BeautifulSoup
+from tqdm import tqdm
+
+logger = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------
+# Shared helpers
+# ---------------------------------------------------------------------------
+
+SESSION = requests.Session()
+SESSION.headers.update({
+    "User-Agent": (
+        "Mozilla/5.0 (compatible; RAG-Research-Bot/1.0; "
+        "University Assignment; contact: student@university.edu)"
+    )
+})
+
+
+def _get(url: str, timeout: int = 30, retries: int = 3, **kwargs) -> requests.Response:
+    """GET with retry/back-off logic."""
+    for attempt in range(retries):
+        try:
+            resp = SESSION.get(url, timeout=timeout, **kwargs)
+            resp.raise_for_status()
+            return resp
+        except requests.RequestException as exc:
+            if attempt == retries - 1:
+                raise
+            wait = 2 ** attempt
+            logger.warning("Request failed (%s), retrying in %ds…", exc, wait)
+            time.sleep(wait)
+
+
+# ---------------------------------------------------------------------------
+# 1. NIST SP 800-61r2
+# ---------------------------------------------------------------------------
+
+NIST_URL = (
+    "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf"
+)
+
+
+def fetch_nist_pdf(raw_dir: str) -> List[Dict]:
+    """Download NIST SP 800-61r2 and extract text page-by-page."""
+    raw_dir = Path(raw_dir)
+    pdf_path = raw_dir / "nist_800_61r2.pdf"
+
+    if not pdf_path.exists():
+        logger.info("Downloading NIST SP 800-61r2…")
+        resp = _get(NIST_URL, timeout=60)
+        pdf_path.write_bytes(resp.content)
+        logger.info("Saved %d bytes to %s", len(resp.content), pdf_path)
+    else:
+        logger.info("NIST PDF already downloaded, skipping.")
+
+    records = []
+    try:
+        import pdfplumber
+        with pdfplumber.open(str(pdf_path)) as pdf:
+            for i, page in enumerate(tqdm(pdf.pages, desc="Extracting NIST pages")):
+                text = page.extract_text() or ""
+                if len(text.strip()) < 50:
+                    continue
+                records.append({
+                    "text": text,
+                    "source": "NIST SP 800-61r2",
+                    "url": NIST_URL,
+                    "date": "2012-08-01",
+                    "section": f"page_{i+1}",
+                })
+    except ImportError:
+        logger.warning("pdfplumber not available, falling back to PyPDF2")
+        import PyPDF2
+        with open(str(pdf_path), "rb") as f:
+            reader = PyPDF2.PdfReader(f)
+            for i, page in enumerate(tqdm(reader.pages, desc="Extracting NIST pages")):
+                text = page.extract_text() or ""
+                if len(text.strip()) < 50:
+                    continue
+                records.append({
+                    "text": text,
+                    "source": "NIST SP 800-61r2",
+                    "url": NIST_URL,
+                    "date": "2012-08-01",
+                    "section": f"page_{i+1}",
+                })
+
+    logger.info("Extracted %d pages from NIST PDF.", len(records))
+    return records
+
+
+# ---------------------------------------------------------------------------
+# 2. CISA Advisories
+# ---------------------------------------------------------------------------
+
+CISA_BASE = "https://www.cisa.gov"
+CISA_ADVISORIES_URL = f"{CISA_BASE}/news-events/cybersecurity-advisories"
+
+
+def _parse_advisory_links(html: str) -> List[str]:
+    """Extract advisory page URLs from the CISA listing page."""
+    soup = BeautifulSoup(html, "html.parser")
+    links = []
+    for a in soup.find_all("a", href=True):
+        href = a["href"]
+        if "/news-events/cybersecurity-advisories/" in href and href != CISA_ADVISORIES_URL:
+            full = href if href.startswith("http") else CISA_BASE + href
+            if full not in links:
+                links.append(full)
+    return links
+
+
+def _extract_advisory_text(html: str, url: str) -> Optional[Dict]:
+    """Parse a single advisory HTML page."""
+    soup = BeautifulSoup(html, "html.parser")
+
+    # Title
+    title_tag = soup.find("h1") or soup.find("h2")
+    title = title_tag.get_text(strip=True) if title_tag else "Untitled Advisory"
+
+    # Date — try common meta/time patterns
+    date = ""
+    time_tag = soup.find("time")
+    if time_tag:
+        date = time_tag.get("datetime", time_tag.get_text(strip=True))
+    if not date:
+        meta_date = soup.find("meta", {"name": "date"}) or soup.find(
+            "meta", {"property": "article:published_time"}
+        )
+        if meta_date:
+            date = meta_date.get("content", "")
+
+    # Body — look for main content containers
+    body = ""
+    for selector in ["main", "article", ".views-row", ".field--type-text-with-summary"]:
+        container = soup.select_one(selector)
+        if container:
+            body = container.get_text(separator="\n", strip=True)
+            break
+    if not body:
+        body = soup.get_text(separator="\n", strip=True)
+
+    if len(body.strip()) < 100:
+        return None
+
+    return {
+        "text": f"{title}\n\n{body}",
+        "source": "CISA Advisory",
+        "url": url,
+        "date": date,
+        "section": title,
+    }
+
+
+def fetch_cisa_advisories(raw_dir: str, max_advisories: int = 40) -> List[Dict]:
+    """Scrape CISA advisory listing page and fetch individual advisory pages."""
+    cache_path = Path(raw_dir) / "cisa_advisories.json"
+    if cache_path.exists():
+        logger.info("Loading CISA advisories from cache.")
+        return json.loads(cache_path.read_text())
+
+    records = []
+    try:
+        logger.info("Fetching CISA advisory listing…")
+        resp = _get(CISA_ADVISORIES_URL, timeout=30)
+        links = _parse_advisory_links(resp.text)
+
+        # Also try paginated results
+        for page_num in range(1, 4):
+            try:
+                paged_url = f"{CISA_ADVISORIES_URL}?page={page_num}"
+                presp = _get(paged_url, timeout=20)
+                links += _parse_advisory_links(presp.text)
+            except Exception:
+                break
+
+        # Deduplicate
+        links = list(dict.fromkeys(links))[:max_advisories]
+        logger.info("Found %d advisory links, fetching…", len(links))
+
+        for url in tqdm(links, desc="Fetching CISA advisories"):
+            try:
+                aresp = _get(url, timeout=20)
+                record = _extract_advisory_text(aresp.text, url)
+                if record:
+                    records.append(record)
+                time.sleep(0.5)  # polite delay
+            except Exception as exc:
+                logger.warning("Failed to fetch %s: %s", url, exc)
+
+    except Exception as exc:
+        logger.warning("CISA scraping failed (%s). Using fallback synthetic data.", exc)
+        records = _cisa_fallback()
+
+    if not records:
+        logger.warning("No CISA records fetched. Using fallback.")
+        records = _cisa_fallback()
+
+    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2))
+    logger.info("Saved %d CISA records.", len(records))
+    return records
+
+
+def _cisa_fallback() -> List[Dict]:
+    """Minimal synthetic CISA-style records used if scraping fails."""
+    return [
+        {
+            "text": (
+                "Alert AA22-040A: Apache Log4j Vulnerabilities\n\n"
+                "CISA encourages organizations to review the Apache Log4j Vulnerability "
+                "Guidance and prioritize patching. Organizations should enumerate any "
+                "external-facing assets that run Log4j and upgrade to Log4j 2.15.0 or later. "
+                "Apply patches immediately and monitor for signs of exploitation. "
+                "Implement network segmentation and log network traffic for anomalous activity."
+            ),
+            "source": "CISA Advisory (fallback)",
+            "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-040a",
+            "date": "2022-02-09",
+            "section": "AA22-040A Log4j",
+        },
+        {
+            "text": (
+                "Alert AA21-321A: Iranian Government-Sponsored APT Actors\n\n"
+                "FBI and CISA have observed a group of Iranian government-sponsored APT actors "
+                "exploiting Fortinet and Microsoft Exchange vulnerabilities. "
+                "Recommended mitigations include: patch all systems, implement multi-factor "
+                "authentication, segment networks to limit lateral movement, and review "
+                "logs for indicators of compromise provided in this advisory."
+            ),
+            "source": "CISA Advisory (fallback)",
+            "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa21-321a",
+            "date": "2021-11-17",
+            "section": "AA21-321A Iranian APT",
+        },
+        {
+            "text": (
+                "Ransomware Guide (September 2020)\n\n"
+                "This guide provides best practices for ransomware prevention and response. "
+                "Maintain offline, encrypted backups. Implement a cyber incident response plan. "
+                "Use application allowlisting. Apply the Principle of Least Privilege. "
+                "During an incident: isolate infected systems, report to CISA and FBI, "
+                "do not pay the ransom. After containment, restore from clean backups and "
+                "conduct a lessons-learned review."
+            ),
+            "source": "CISA Advisory (fallback)",
+            "url": "https://www.cisa.gov/sites/default/files/publications/CISA_MS-ISAC_Ransomware%20Guide_S508C.pdf",
+            "date": "2020-09-30",
+            "section": "Ransomware Guide",
+        },
+    ]
+
+
+# ---------------------------------------------------------------------------
+# 3. Stack Exchange Information Security
+# ---------------------------------------------------------------------------
+
+SE_API = "https://api.stackexchange.com/2.3"
+
+
+def fetch_stackexchange(raw_dir: str, pagesize: int = 100) -> List[Dict]:
+    """Fetch top incident-response Q&As from security.stackexchange.com."""
+    cache_path = Path(raw_dir) / "stackexchange_ir.json"
+    if cache_path.exists():
+        logger.info("Loading Stack Exchange data from cache.")
+        return json.loads(cache_path.read_text())
+
+    records = []
+    try:
+        params = {
+            "site": "security",
+            "tagged": "incident-response",
+            "sort": "votes",
+            "order": "desc",
+            "pagesize": pagesize,
+            "filter": "withbody",
+            "page": 1,
+        }
+        resp = _get(f"{SE_API}/questions", params=params, timeout=30)
+        data = resp.json()
+
+        question_ids = [str(q["question_id"]) for q in data.get("items", [])]
+        logger.info("Fetched %d questions from Stack Exchange.", len(question_ids))
+
+        # Fetch answers in batches of 30
+        for i in tqdm(range(0, len(question_ids), 30), desc="Fetching SE answers"):
+            batch = question_ids[i : i + 30]
+            ids_str = ";".join(batch)
+            ans_params = {
+                "site": "security",
+                "sort": "votes",
+                "order": "desc",
+                "filter": "withbody",
+                "pagesize": 5,
+            }
+            try:
+                ans_resp = _get(
+                    f"{SE_API}/questions/{ids_str}/answers",
+                    params=ans_params,
+                    timeout=30,
+                )
+                answers_by_qid = {}
+                for ans in ans_resp.json().get("items", []):
+                    qid = str(ans["question_id"])
+                    if qid not in answers_by_qid:
+                        answers_by_qid[qid] = []
+                    answers_by_qid[qid].append(ans)
+            except Exception as exc:
+                logger.warning("Failed to fetch answers batch: %s", exc)
+                answers_by_qid = {}
+            time.sleep(0.3)
+
+            for q in data["items"][i : i + 30]:
+                qid = str(q["question_id"])
+                q_body = BeautifulSoup(q.get("body", ""), "html.parser").get_text()
+                q_title = q.get("title", "")
+                text_parts = [f"Q: {q_title}\n\n{q_body}"]
+
+                for ans in answers_by_qid.get(qid, [])[:3]:
+                    a_body = BeautifulSoup(ans.get("body", ""), "html.parser").get_text()
+                    text_parts.append(f"A (score {ans.get('score', 0)}): {a_body}")
+
+                records.append({
+                    "text": "\n\n".join(text_parts),
+                    "source": "Stack Exchange Security",
+                    "url": q.get("link", ""),
+                    "date": "",
+                    "section": q_title,
+                })
+
+    except Exception as exc:
+        logger.warning("Stack Exchange fetch failed: %s", exc)
+        records = _se_fallback()
+
+    if not records:
+        records = _se_fallback()
+
+    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2))
+    logger.info("Saved %d Stack Exchange records.", len(records))
+    return records
+
+
+def _se_fallback() -> List[Dict]:
+    return [
+        {
+            "text": (
+                "Q: What are the first steps when you discover a ransomware infection?\n\n"
+                "A (score 142): Immediately isolate the infected machine by disconnecting from "
+                "the network (unplug ethernet, disable WiFi). Do NOT power off — volatile memory "
+                "may contain encryption keys or attacker artifacts. Notify your incident response "
+                "team and document the time of discovery. Identify the ransomware variant using "
+                "ID Ransomware (https://id-ransomware.malwarehunterteam.com/). Check for decryptors "
+                "at NoMoreRansom.org before considering paying. Preserve all logs immediately."
+            ),
+            "source": "Stack Exchange Security (fallback)",
+            "url": "https://security.stackexchange.com/questions/example1",
+            "date": "",
+            "section": "First steps for ransomware",
+        },
+        {
+            "text": (
+                "Q: How do you perform a proper post-incident review?\n\n"
+                "A (score 98): A post-incident review (PIR), also called a lessons-learned meeting, "
+                "should be held within 1–2 weeks of incident closure while details are fresh. "
+                "Key agenda items: timeline reconstruction, root cause analysis (5-whys), what worked "
+                "well, what failed, and action items with owners and deadlines. Document findings in "
+                "an after-action report. Update the incident response plan and runbooks based on gaps."
+            ),
+            "source": "Stack Exchange Security (fallback)",
+            "url": "https://security.stackexchange.com/questions/example2",
+            "date": "",
+            "section": "Post-incident review",
+        },
+    ]
+
+
+# ---------------------------------------------------------------------------
+# 4. MITRE ATT&CK
+# ---------------------------------------------------------------------------
+
+MITRE_URL = (
+    "https://raw.githubusercontent.com/mitre/cti/master/"
+    "enterprise-attack/enterprise-attack.json"
+)
+
+
+def fetch_mitre_attack(raw_dir: str) -> List[Dict]:
+    """Fetch MITRE ATT&CK STIX bundle and extract techniques + mitigations."""
+    raw_dir = Path(raw_dir)
+    cache_path = raw_dir / "mitre_attack_techniques.json"
+
+    if cache_path.exists():
+        logger.info("Loading MITRE ATT&CK from cache.")
+        return json.loads(cache_path.read_text())
+
+    stix_path = raw_dir / "enterprise-attack.json"
+    if not stix_path.exists():
+        logger.info("Downloading MITRE ATT&CK STIX bundle (~200 MB)…")
+        resp = _get(MITRE_URL, timeout=120, stream=True)
+        total = int(resp.headers.get("content-length", 0))
+        chunk_size = 1024 * 1024  # 1 MB
+        with open(stix_path, "wb") as f, tqdm(
+            total=total, unit="B", unit_scale=True, desc="Downloading ATT&CK"
+        ) as bar:
+            for chunk in resp.iter_content(chunk_size=chunk_size):
+                f.write(chunk)
+                bar.update(len(chunk))
+        logger.info("Saved STIX bundle to %s", stix_path)
+
+    logger.info("Parsing MITRE ATT&CK STIX bundle…")
+    records = []
+
+    with open(stix_path, "r", encoding="utf-8") as f:
+        bundle = json.load(f)
+
+    objects = bundle.get("objects", [])
+    logger.info("Total STIX objects: %d", len(objects))
+
+    # Build mitigation lookup: relationship -> mitigations
+    mitigations_by_technique: Dict[str, List[str]] = {}
+    mitigation_texts: Dict[str, str] = {}
+
+    for obj in objects:
+        if obj.get("type") == "course-of-action":
+            mitigation_texts[obj["id"]] = obj.get("description", "")
+
+    for obj in objects:
+        if obj.get("type") == "relationship" and obj.get("relationship_type") == "mitigates":
+            target = obj.get("target_ref", "")
+            source = obj.get("source_ref", "")
+            if source in mitigation_texts:
+                mitigations_by_technique.setdefault(target, []).append(
+                    mitigation_texts[source]
+                )
+
+    # Extract techniques
+    for obj in tqdm(objects, desc="Parsing ATT&CK techniques"):
+        if obj.get("type") != "attack-pattern":
+            continue
+
+        # Only include enterprise techniques
+        phases = [p.get("phase_name", "") for p in obj.get("kill_chain_phases", [])]
+        if not any("mitre-attack" in obj.get("id", "")):
+            pass  # keep all attack-patterns
+
+        name = obj.get("name", "")
+        description = obj.get("description", "")
+        detection = obj.get("x_mitre_detection", "")
+        mitigations = mitigations_by_technique.get(obj["id"], [])
+
+        text_parts = [f"Technique: {name}"]
+        if description:
+            text_parts.append(f"Description: {description}")
+        if detection:
+            text_parts.append(f"Detection: {detection}")
+        if mitigations:
+            text_parts.append("Mitigations:\n" + "\n".join(f"- {m[:500]}" for m in mitigations[:3]))
+
+        full_text = "\n\n".join(text_parts)
+        if len(full_text.strip()) < 80:
+            continue
+
+        # External ID (e.g. T1059)
+        ext_id = ""
+        for ref in obj.get("external_references", []):
+            if ref.get("source_name") == "mitre-attack":
+                ext_id = ref.get("external_id", "")
+                break
+
+        records.append({
+            "text": full_text,
+            "source": "MITRE ATT&CK",
+            "url": f"https://attack.mitre.org/techniques/{ext_id}/",
+            "date": "",
+            "section": f"{ext_id}: {name}",
+        })
+
+    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2))
+    logger.info("Extracted %d ATT&CK technique records.", len(records))
+    return records
