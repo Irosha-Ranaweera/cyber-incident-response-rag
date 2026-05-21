@@ -1,0 +1,8 @@
+{
+  "_note": "This file is populated by Notebook 04 (04_evaluation_ragas.ipynb). Run the notebooks in order to generate real evaluation results.",
+  "metadata": {},
+  "rag_summary": {},
+  "baseline_summary": {},
+  "rag_per_query": [],
+  "baseline_per_query": []
+}
