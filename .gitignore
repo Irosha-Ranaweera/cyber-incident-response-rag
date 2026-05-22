@@ -50,3 +50,8 @@ data/chroma_db/
 
 # Claude Code settings
 .claude/
+
+# Web app
+webapp/frontend/node_modules/
+webapp/frontend/dist/
+webapp/backend/__pycache__/
