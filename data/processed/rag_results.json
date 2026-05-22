@@ -1,0 +1,312 @@
+[
+  {
+    "question": "How should we handle spear-phishing attempts in a mid-sized enterprise?",
+    "context_chunks": [
+      {
+        "text": ". (That is, except from some rare cases, of course . (That is, except from some rare cases, of course . (That is, except from some rare cases, of course Though preventing another (spear) phishing attack is, of course, not something you can just apply a patch for, it\u2019s a process.) There may be compromises following attack vectors which are hard to detect, e.g. rowhammer, spectre, certain zero-days, an infected package manager opening reverse shells, etc",
+        "source": "Stack Exchange Security",
+        "url": "https://security.stackexchange.com/questions/199037/incident-response-and-recovery-from-a-security-breach-with-unknown-attack-vector",
+        "date": "",
+        "section": "Incident response and recovery from a security breach with unknown attack vector",
+        "score": 0.6691
+      },
+      {
+        "text": "social security numbers may have been compromised social security numbers may have been compromised social security numbers may have been compromised What can I do to protect myself and others from the malicious use of my (and coworker's) info? While I know spear-phishing is a likely path anyone after more information may take, what are some other common attacks that follow hacks like this, and how do I recognize and defend against them?",
+        "source": "Stack Exchange Security",
+        "url": "https://security.stackexchange.com/questions/91732/how-do-i-protect-myself-from-the-aftermath-of-the-opm-hack",
+        "date": "",
+        "section": "How do I protect myself from the aftermath of the OPM hack?",
+        "score": 0.5934
+      },
+      {
+        "text": "om the victim rather than executing malicious code om the victim rather than executing malicious code om the victim rather than executing malicious code All forms of phishing are electronically delivered social engineering. Phishing can be targeted, known as spearphishing. In spearphishing, a specific individual, company, or industry will be targeted by the adversary. More generally, adversaries can conduct non-targeted phishing, such as in mass credential harvesting campaigns",
+        "source": "MITRE ATT&CK",
+        "url": "https://attack.mitre.org/techniques/T1598/",
+        "date": "",
+        "section": "T1598: Phishing for Information",
+        "score": 0.5832
+      }
+    ],
+    "prompt": "You are a cybersecurity expert helping practitioners with incident response.\nUse ONLY the following context to answer the question. If the context doesn't contain enough information, say so explicitly rather than guessing.\n\nContext:\n[Source 1: Stack Exchange Security \u2014 Incident response and recovery from a security breach with unknown attack vector]\n. (That is, except from some rare cases, of course . (That is, except from some rare cases, of course . (That is, except from some rare cases, of course Though preventing another (spear) phishing attack is, of course, not something you can just apply a patch for, it\u2019s a process.) There may be compromises following attack vectors which are hard to detect, e.g. rowhammer, spectre, certain zero-days, an infected package manager opening reverse shells, etc\n\n---\n\n[Source 2: Stack Exchange Security \u2014 How do I protect myself from the aftermath of the OPM hack?]\nsocial security numbers may have been compromised social security numbers may have been compromised social security numbers may have been compromised What can I do to protect myself and others from the malicious use of my (and coworker's) info? While I know spear-phishing is a likely path anyone after more information may take, what are some other common attacks that follow hacks like this, and how do I recognize and defend against them?\n\n---\n\n[Source 3: MITRE ATT&CK \u2014 T1598: Phishing for Information]\nom the victim rather than executing malicious code om the victim rather than executing malicious code om the victim rather than executing malicious code All forms of phishing are electronically delivered social engineering. Phishing can be targeted, known as spearphishing. In spearphishing, a specific individual, company, or industry will be targeted by the adversary. More generally, adversaries can conduct non-targeted phishing, such as in mass credential harvesting campaigns\n\nQuestion: How should we handle spear-phishing attempts in a mid-sized enterprise?\n\nProvide 3 concise, actionable guidelines based on the context above:",
+    "answer": "Based on the provided context, here are three concise, actionable guidelines for handling spear-phishing attempts in a mid-sized enterprise:\n\n1. **Implement a multi-layered security awareness training program**: Educate employees on common phishing tactics, including spear-phishing, and provide regular training sessions to ensure they recognize and report suspicious emails. This can help prevent successful phishing attacks by reducing the attack surface.\n\n2. **Use email filtering and security tools with AI-powered threat detection**: Utilize advanced email filters that employ machine learning algorithms to detect and block malicious emails, including those from known attackers or with suspicious content. Regularly update these tools to stay ahead of evolving threats.\n\n3. **Establish a robust incident response plan and reporting mechanism**: Develop a clear incident response plan that outlines procedures for responding to suspected phishing attempts, including containment, eradication, recovery, and post-incident activities. Ensure that employees know who to report suspicious emails to (e.g., IT or security team) and provide a secure channel for reporting incidents.\n\nPlease note that these guidelines are based on the provided context and may not be comprehensive or tailored to specific organizational needs."
+  },
+  {
+    "question": "What are the first steps when detecting a ransomware infection on our network?",
+    "context_chunks": [
+      {
+        "text": "Q: How do I report new malware? I have a new piece of malware that isn't detected by current anti-virus vendors. How do I report it to them? I want to do a good turn and help protect as many people as possible. What is the best and easiest way to get it to as many anti-virus vendors as possible, to help them detect it? Is there a list of sites where I should upload the sample, or email addresses where I should send it to? I know about Virustotal. I could submit the sample to Virustotal",
+        "source": "Stack Exchange Security",
+        "url": "https://security.stackexchange.com/questions/62212/how-do-i-report-new-malware",
+        "date": "",
+        "section": "How do I report new malware?",
+        "score": 0.564
+      },
+      {
+        "text": "ncluding viruses, trojans, ransomware, and spyware ncluding viruses, trojans, ransomware, and spyware ncluding viruses, trojans, ransomware, and spyware These solutions continuously monitor endpoints and systems for known malicious patterns and suspicious behaviors that indicate compromise. Antivirus/Antimalware software should be deployed across all devices, with automated updates to ensure protection against the latest threats",
+        "source": "MITRE ATT&CK",
+        "url": "https://attack.mitre.org/techniques/T1027.009/",
+        "date": "",
+        "section": "T1027.009: Embedded Payloads",
+        "score": 0.5511
+      },
+      {
+        "text": "Technique: Local Storage Discovery Description: Adversaries may enumerate local drives, disks, and/or volumes and their attributes like total or free space and volume serial number. This can be done to prepare for ransomware-related encryption, to perform [Lateral Movement](https://attack.mitre.org/tactics/TA0109), or as a precursor to [Direct Volume Access](https://attack.mitre.org/techniques/T1006)",
+        "source": "MITRE ATT&CK",
+        "url": "https://attack.mitre.org/techniques/T1680/",
+        "date": "",
+        "section": "T1680: Local Storage Discovery",
+        "score": 0.5344
+      }
+    ],
+    "prompt": "You are a cybersecurity expert helping practitioners with incident response.\nUse ONLY the following context to answer the question. If the context doesn't contain enough information, say so explicitly rather than guessing.\n\nContext:\n[Source 1: Stack Exchange Security \u2014 How do I report new malware?]\nQ: How do I report new malware? I have a new piece of malware that isn't detected by current anti-virus vendors. How do I report it to them? I want to do a good turn and help protect as many people as possible. What is the best and easiest way to get it to as many anti-virus vendors as possible, to help them detect it? Is there a list of sites where I should upload the sample, or email addresses where I should send it to? I know about Virustotal. I could submit the sample to Virustotal\n\n---\n\n[Source 2: MITRE ATT&CK \u2014 T1027.009: Embedded Payloads]\nncluding viruses, trojans, ransomware, and spyware ncluding viruses, trojans, ransomware, and spyware ncluding viruses, trojans, ransomware, and spyware These solutions continuously monitor endpoints and systems for known malicious patterns and suspicious behaviors that indicate compromise. Antivirus/Antimalware software should be deployed across all devices, with automated updates to ensure protection against the latest threats\n\n---\n\n[Source 3: MITRE ATT&CK \u2014 T1680: Local Storage Discovery]\nTechnique: Local Storage Discovery Description: Adversaries may enumerate local drives, disks, and/or volumes and their attributes like total or free space and volume serial number. This can be done to prepare for ransomware-related encryption, to perform [Lateral Movement](https://attack.mitre.org/tactics/TA0109), or as a precursor to [Direct Volume Access](https://attack.mitre.org/techniques/T1006)\n\nQuestion: What are the first steps when detecting a ransomware infection on our network?\n\nProvide 3 concise, actionable guidelines based on the context above:",
+    "answer": "Based on the provided context, I can only answer the second part of your question. The context does not provide enough information to answer the first part about reporting new malware.\n\nFor the ransomware detection question:\n\n1. **Isolate infected systems**: Immediately isolate the affected systems or devices from the rest of the network to prevent further spread and potential damage.\n2. **Run a full system scan**: Use an antivirus/antimalware solution with automated updates to run a full system scan on the isolated systems, including all local drives, disks, and volumes.\n3. **Document everything**: Keep detailed records of the incident, including the steps taken, the systems affected, and any relevant logs or evidence. This will be crucial for further investigation and potential remediation efforts."
+  },
+  {
+    "question": "How do we contain a data breach involving customer PII?",
+    "context_chunks": [
+      {
+        "text": "(PII) of taxpayers, employees, beneficiaries, etc (PII) of taxpayers, employees, beneficiaries, etc (PII) of taxpayers, employees, beneficiaries, etc Breach was accessed or exfiltrated Proprietary Unclassified proprietary information, such as protected critical infrastructure information (PCII), Breach was accessed or exfiltrated Integrity Sensitive or proprietary information was changed or deleted Loss Table 3-4 shows examples of recoverability effort categories that reflect the level of and type of resources required to recover from the incident. Table 3-4",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_43",
+        "score": 0.6415
+      },
+      {
+        "text": "and any requirements related to incident handling and any requirements related to incident handling and any requirements related to incident handling Combining the functional impact to the organization\u2019s systems and the impact to the organization\u2019s information determines the business impact of the incident\u2014for example, a distributed denial of service attack against a public web server may temporarily reduce the functionality for users attempting to access the server, whereas unauthorized root-level access to a public web server may result in the exfiltration of personally identifiable information (PII), which could have a long-lasting impact on the",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_42",
+        "score": 0.6103
+      },
+      {
+        "text": "nvestigations that should not be revealed publicly nvestigations that should not be revealed publicly nvestigations that should not be revealed publicly OMB Memorandum M-07-16, Safeguarding Against and Responding to the Breach of Personally Identifiable Information, requires Federal agencies to develop and implement a breach notification policy for personally identifiable information (PII).14 Incident handlers should understand how their incident handling actions should differ when a PII breach is suspected to have occurred, such as notifying additional parties or notifying parties within a shorter timeframe",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_23",
+        "score": 0.5991
+      }
+    ],
+    "prompt": "You are a cybersecurity expert helping practitioners with incident response.\nUse ONLY the following context to answer the question. If the context doesn't contain enough information, say so explicitly rather than guessing.\n\nContext:\n[Source 1: NIST SP 800-61r2 \u2014 page_43]\n(PII) of taxpayers, employees, beneficiaries, etc (PII) of taxpayers, employees, beneficiaries, etc (PII) of taxpayers, employees, beneficiaries, etc Breach was accessed or exfiltrated Proprietary Unclassified proprietary information, such as protected critical infrastructure information (PCII), Breach was accessed or exfiltrated Integrity Sensitive or proprietary information was changed or deleted Loss Table 3-4 shows examples of recoverability effort categories that reflect the level of and type of resources required to recover from the incident. Table 3-4\n\n---\n\n[Source 2: NIST SP 800-61r2 \u2014 page_42]\nand any requirements related to incident handling and any requirements related to incident handling and any requirements related to incident handling Combining the functional impact to the organization\u2019s systems and the impact to the organization\u2019s information determines the business impact of the incident\u2014for example, a distributed denial of service attack against a public web server may temporarily reduce the functionality for users attempting to access the server, whereas unauthorized root-level access to a public web server may result in the exfiltration of personally identifiable information (PII), which could have a long-lasting impact on the\n\n---\n\n[Source 3: NIST SP 800-61r2 \u2014 page_23]\nnvestigations that should not be revealed publicly nvestigations that should not be revealed publicly nvestigations that should not be revealed publicly OMB Memorandum M-07-16, Safeguarding Against and Responding to the Breach of Personally Identifiable Information, requires Federal agencies to develop and implement a breach notification policy for personally identifiable information (PII).14 Incident handlers should understand how their incident handling actions should differ when a PII breach is suspected to have occurred, such as notifying additional parties or notifying parties within a shorter timeframe\n\nQuestion: How do we contain a data breach involving customer PII?\n\nProvide 3 concise, actionable guidelines based on the context above:",
+    "answer": "Based on the provided context, here are three concise, actionable guidelines for containing a data breach involving customer PII:\n\n1. **Isolate affected systems and networks**: Immediately isolate the affected systems and networks to prevent further exfiltration or manipulation of sensitive information. This may involve implementing network segmentation, firewall rules, or other security controls to restrict access.\n\n2. **Notify relevant parties within a shorter timeframe**: If a PII breach is suspected, notify additional parties, such as law enforcement or regulatory agencies, within a shorter timeframe (e.g., 72 hours) as required by OMB Memorandum M-07-16. This may also include notifying customers and other stakeholders who may be affected.\n\n3. **Document everything**: Maintain detailed records of the incident, including the scope of the breach, containment efforts, and any communication with parties involved. This documentation will be essential for post-incident activities, such as conducting a thorough investigation and implementing corrective measures to prevent similar breaches in the future."
+  },
+  {
+    "question": "What should be included in an incident response plan for a small organisation?",
+    "context_chunks": [
+      {
+        "text": "out the necessary resources and management support out the necessary resources and management support out the necessary resources and management support The incident response plan should include the following elements: \uf03c Mission \uf03c Strategies and goals \uf03c Senior management approval \uf03c Organizational approach to incident response \uf03c How the incident response team will communicate with the rest of the organization and with other organizations \uf03c Metrics for measuring the incident response capability and its effectiveness \uf03c Roadmap for maturing the incident response capability \uf03c How the program fits into the overall organization",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_18",
+        "score": 0.768
+      },
+      {
+        "text": "for determining how to fulfill these requirements for determining how to fulfill these requirements for determining how to fulfill these requirements Establishing an incident response capability should include the following actions: \uf03c Creating an incident response policy and plan \uf03c Developing procedures for performing incident handling and reporting \uf03c Setting guidelines for communicating with outside parties regarding incidents \uf03c Selecting a team structure and staffing model \uf03c Establishing relationships and lines of communication between the incident response team and other groups, both internal (e.g., legal department) and external (e.g., law",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_11",
+        "score": 0.7432
+      },
+      {
+        "text": "How the program fits into the overall organization How the program fits into the overall organization How the program fits into the overall organization The organization\u2019s mission, strategies, and goals for incident response should help in determining the structure of its incident response capability. The incident response program structure should also be discussed within the plan. Section 2.4.1 discusses the types of structures",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_18",
+        "score": 0.7233
+      }
+    ],
+    "prompt": "You are a cybersecurity expert helping practitioners with incident response.\nUse ONLY the following context to answer the question. If the context doesn't contain enough information, say so explicitly rather than guessing.\n\nContext:\n[Source 1: NIST SP 800-61r2 \u2014 page_18]\nout the necessary resources and management support out the necessary resources and management support out the necessary resources and management support The incident response plan should include the following elements: \uf03c Mission \uf03c Strategies and goals \uf03c Senior management approval \uf03c Organizational approach to incident response \uf03c How the incident response team will communicate with the rest of the organization and with other organizations \uf03c Metrics for measuring the incident response capability and its effectiveness \uf03c Roadmap for maturing the incident response capability \uf03c How the program fits into the overall organization\n\n---\n\n[Source 2: NIST SP 800-61r2 \u2014 page_11]\nfor determining how to fulfill these requirements for determining how to fulfill these requirements for determining how to fulfill these requirements Establishing an incident response capability should include the following actions: \uf03c Creating an incident response policy and plan \uf03c Developing procedures for performing incident handling and reporting \uf03c Setting guidelines for communicating with outside parties regarding incidents \uf03c Selecting a team structure and staffing model \uf03c Establishing relationships and lines of communication between the incident response team and other groups, both internal (e.g., legal department) and external (e.g., law\n\n---\n\n[Source 3: NIST SP 800-61r2 \u2014 page_18]\nHow the program fits into the overall organization How the program fits into the overall organization How the program fits into the overall organization The organization\u2019s mission, strategies, and goals for incident response should help in determining the structure of its incident response capability. The incident response program structure should also be discussed within the plan. Section 2.4.1 discusses the types of structures\n\nQuestion: What should be included in an incident response plan for a small organisation?\n\nProvide 3 concise, actionable guidelines based on the context above:",
+    "answer": "Based on the provided context from NIST SP 800-61r2, here are three concise, actionable guidelines for a small organization's incident response plan:\n\n1. **Establish a clear mission and goals**: Define the organization's purpose, strategies, and objectives for incident response to determine the structure of its incident response capability.\n\n2. **Develop procedures for performing incident handling and reporting**: Create policies and plans that outline how incidents will be handled, reported, and communicated with outside parties, including guidelines for internal and external stakeholders.\n\n3. **Select a team structure and staffing model**: Determine the best team structure and staffing model to effectively respond to incidents, considering factors such as communication lines, resource allocation, and expertise distribution within the organization."
+  },
+  {
+    "question": "How do we perform post-incident analysis after a security breach?",
+    "context_chunks": [
+      {
+        "text": "COMPUTER SECURITY INCIDENT HANDLING GUIDE \uf03c What additional tools or resources are needed to detect, analyze, and mitigate future incidents? Small incidents need limited post-incident analysis, with the exception of incidents performed through new attack methods that are of widespread concern and interest. After serious attacks have occurred, it is usually worthwhile to hold post-mortem meetings that cross team and organizational boundaries to provide a mechanism for information sharing",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_49",
+        "score": 0.7163
+      },
+      {
+        "text": "COMPUTER SECURITY INCIDENT HANDLING GUIDE 5. What sources of evidence, if any, should the organization acquire? How would the evidence be acquired? Where would it be stored? How long should it be retained? (Sections 3.2.5, 3.3.2, 3.4.3) Post-Incident Activity: 1. Who would attend the lessons learned meeting regarding this incident? (Section 3.4.1) 2. What could be done to prevent similar incidents from occurring in the future? (Section 3.1.2) 3",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_63",
+        "score": 0.6664
+      },
+      {
+        "text": "COMPUTER SECURITY INCIDENT HANDLING GUIDE \uf03c Start recording all information as soon as the team suspects that an incident has occurred. Every step taken, from the time the incident was detected to its final resolution, should be documented and timestamped. Information of this nature can serve as evidence in a court of law if legal prosecution is pursued. Recording the steps performed can also lead to a more efficient, systematic, and less error-prone handling of the problem. \uf03c Safeguard incident data",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_54",
+        "score": 0.6603
+      }
+    ],
+    "prompt": "You are a cybersecurity expert helping practitioners with incident response.\nUse ONLY the following context to answer the question. If the context doesn't contain enough information, say so explicitly rather than guessing.\n\nContext:\n[Source 1: NIST SP 800-61r2 \u2014 page_49]\nCOMPUTER SECURITY INCIDENT HANDLING GUIDE \uf03c What additional tools or resources are needed to detect, analyze, and mitigate future incidents? Small incidents need limited post-incident analysis, with the exception of incidents performed through new attack methods that are of widespread concern and interest. After serious attacks have occurred, it is usually worthwhile to hold post-mortem meetings that cross team and organizational boundaries to provide a mechanism for information sharing\n\n---\n\n[Source 2: NIST SP 800-61r2 \u2014 page_63]\nCOMPUTER SECURITY INCIDENT HANDLING GUIDE 5. What sources of evidence, if any, should the organization acquire? How would the evidence be acquired? Where would it be stored? How long should it be retained? (Sections 3.2.5, 3.3.2, 3.4.3) Post-Incident Activity: 1. Who would attend the lessons learned meeting regarding this incident? (Section 3.4.1) 2. What could be done to prevent similar incidents from occurring in the future? (Section 3.1.2) 3\n\n---\n\n[Source 3: NIST SP 800-61r2 \u2014 page_54]\nCOMPUTER SECURITY INCIDENT HANDLING GUIDE \uf03c Start recording all information as soon as the team suspects that an incident has occurred. Every step taken, from the time the incident was detected to its final resolution, should be documented and timestamped. Information of this nature can serve as evidence in a court of law if legal prosecution is pursued. Recording the steps performed can also lead to a more efficient, systematic, and less error-prone handling of the problem. \uf03c Safeguard incident data\n\nQuestion: How do we perform post-incident analysis after a security breach?\n\nProvide 3 concise, actionable guidelines based on the context above:",
+    "answer": "Based on the provided context from NIST SP 800-61r2, here are three concise, actionable guidelines for performing post-incident analysis after a security breach:\n\n1. **Document everything**: Start recording all information as soon as the team suspects that an incident has occurred. Document every step taken, including timestamps, to serve as evidence in case of legal prosecution and to facilitate a more efficient handling of the problem.\n2. **Conduct lessons learned meetings**: Attend lessons learned meetings with cross-functional teams to share information and identify areas for improvement. This will help prevent similar incidents from occurring in the future.\n3. **Acquire and store evidence**: Acquire sources of evidence, such as logs, network captures, or other relevant data, and store them securely. Determine how long to retain this evidence (e.g., as long as necessary for legal proceedings) and ensure it is properly safeguarded.\n\nNote: The context does not provide explicit guidance on the specific tools or resources needed for post-incident analysis, so I did not include that in these guidelines."
+  },
+  {
+    "question": "What is the recommended process for notifying stakeholders after a cyber incident?",
+    "context_chunks": [
+      {
+        "text": "users informed about the status of the incident? 8 users informed about the status of the incident? 8 users informed about the status of the incident? 8 What additional measures would the team perform for hosts that are not currently connected to the network (e.g., staff members on vacation, offsite employees who connect occasionally)? Scenario 3: Stolen Documents On a Monday morning, the organization\u2019s legal department receives a call from the Federal Bureau of Investigation (FBI) regarding some suspicious activity involving the organization\u2019s systems",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_64",
+        "score": 0.5747
+      },
+      {
+        "text": "evidence to confirm that an incident has occurred evidence to confirm that an incident has occurred evidence to confirm that an incident has occurred Perform additional research as necessary (e.g., Internet search engines, software documentation) to better understand the evidence. Reach out to other technical professionals within the organization for additional help. 4. Notify the appropriate people within the organization. This should include the chief information officer (CIO), the head of information security, and the local security manager",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_78",
+        "score": 0.5589
+      },
+      {
+        "text": "Q: Incident Reporting or Notification Policy domain? I'm writing a company policy on how employees should handle reports of information security related events and notifications that come from vendors, customers, and from people within our organization. e.g. If a customer calls and says their data has been compromised and we're to blame Someone receives unsolicited or suspicious e-mails from our domain. Strange pop-up boxes on workstations etc",
+        "source": "Stack Exchange Security",
+        "url": "https://security.stackexchange.com/questions/32984/incident-reporting-or-notification-policy-domain",
+        "date": "",
+        "section": "Incident Reporting or Notification Policy domain?",
+        "score": 0.5513
+      }
+    ],
+    "prompt": "You are a cybersecurity expert helping practitioners with incident response.\nUse ONLY the following context to answer the question. If the context doesn't contain enough information, say so explicitly rather than guessing.\n\nContext:\n[Source 1: NIST SP 800-61r2 \u2014 page_64]\nusers informed about the status of the incident? 8 users informed about the status of the incident? 8 users informed about the status of the incident? 8 What additional measures would the team perform for hosts that are not currently connected to the network (e.g., staff members on vacation, offsite employees who connect occasionally)? Scenario 3: Stolen Documents On a Monday morning, the organization\u2019s legal department receives a call from the Federal Bureau of Investigation (FBI) regarding some suspicious activity involving the organization\u2019s systems\n\n---\n\n[Source 2: NIST SP 800-61r2 \u2014 page_78]\nevidence to confirm that an incident has occurred evidence to confirm that an incident has occurred evidence to confirm that an incident has occurred Perform additional research as necessary (e.g., Internet search engines, software documentation) to better understand the evidence. Reach out to other technical professionals within the organization for additional help. 4. Notify the appropriate people within the organization. This should include the chief information officer (CIO), the head of information security, and the local security manager\n\n---\n\n[Source 3: Stack Exchange Security \u2014 Incident Reporting or Notification Policy domain?]\nQ: Incident Reporting or Notification Policy domain? I'm writing a company policy on how employees should handle reports of information security related events and notifications that come from vendors, customers, and from people within our organization. e.g. If a customer calls and says their data has been compromised and we're to blame Someone receives unsolicited or suspicious e-mails from our domain. Strange pop-up boxes on workstations etc\n\nQuestion: What is the recommended process for notifying stakeholders after a cyber incident?\n\nProvide 3 concise, actionable guidelines based on the context above:",
+    "answer": "Based on the provided context, here are three concise, actionable guidelines for notifying stakeholders after a cyber incident:\n\n1. **Notify the appropriate people within the organization**: As stated in NIST SP 800-61r2 (page 78), notify the chief information officer (CIO), the head of information security, and the local security manager. This ensures that key decision-makers are informed and can take prompt action to contain and respond to the incident.\n2. **Informed users should be notified in a timely manner**: According to NIST SP 800-61r2 (page 64), inform users about the status of the incident, but it does not specify how many users should be informed. However, it is essential to keep users informed to prevent further damage and maintain trust.\n3. **Notify stakeholders outside of the organization as necessary**: For incidents involving external parties, such as customers or vendors, notify them in accordance with their expectations and requirements. This may involve notifying them directly or through a third-party intermediary, depending on the circumstances.\n\nThese guidelines are based on the provided context and do not require additional information to provide actionable advice."
+  },
+  {
+    "question": "How should we prioritise vulnerabilities during an active incident?",
+    "context_chunks": [
+      {
+        "text": "COMPUTER SECURITY INCIDENT HANDLING GUIDE 3.2.6 Incident Prioritization Prioritizing the handling of the incident is perhaps the most critical decision point in the incident handling process. Incidents should not be handled on a first-come, first-served basis as a result of resource limitations. Instead, handling should be prioritized based on the relevant factors, such as the following: \uf03c Functional Impact of the Incident",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_42",
+        "score": 0.6553
+      },
+      {
+        "text": "handling of the problem. \uf03c Safeguard incident data handling of the problem. \uf03c Safeguard incident data handling of the problem. \uf03c Safeguard incident data It often contains sensitive information regarding such things as vulnerabilities, security breaches, and users that may have performed inappropriate actions. The team should ensure that access to incident data is restricted properly, both logically and physically. \uf03c Prioritize handling of the incidents based on the relevant factors. Because of resource limitations, incidents should not be handled on a first-come, first-served basis",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_54",
+        "score": 0.6443
+      },
+      {
+        "text": ", unpatched software, or other security weaknesses , unpatched software, or other security weaknesses , unpatched software, or other security weaknesses The process helps prioritize remediation efforts by classifying vulnerabilities based on risk and impact, reducing the likelihood of exploitation by adversaries. This mitigation can be implemented through the following measures: Proactive Identification of Vulnerabilities - Implementation: Use tools like Ness - Software updates ensure systems are protected against known vulnerabilities by applying patches and upgrades provided by vendors",
+        "source": "MITRE ATT&CK",
+        "url": "https://attack.mitre.org/techniques/T1195.001/",
+        "date": "",
+        "section": "T1195.001: Compromise Software Dependencies and Development Tools",
+        "score": 0.6088
+      }
+    ],
+    "prompt": "You are a cybersecurity expert helping practitioners with incident response.\nUse ONLY the following context to answer the question. If the context doesn't contain enough information, say so explicitly rather than guessing.\n\nContext:\n[Source 1: NIST SP 800-61r2 \u2014 page_42]\nCOMPUTER SECURITY INCIDENT HANDLING GUIDE 3.2.6 Incident Prioritization Prioritizing the handling of the incident is perhaps the most critical decision point in the incident handling process. Incidents should not be handled on a first-come, first-served basis as a result of resource limitations. Instead, handling should be prioritized based on the relevant factors, such as the following: \uf03c Functional Impact of the Incident\n\n---\n\n[Source 2: NIST SP 800-61r2 \u2014 page_54]\nhandling of the problem. \uf03c Safeguard incident data handling of the problem. \uf03c Safeguard incident data handling of the problem. \uf03c Safeguard incident data It often contains sensitive information regarding such things as vulnerabilities, security breaches, and users that may have performed inappropriate actions. The team should ensure that access to incident data is restricted properly, both logically and physically. \uf03c Prioritize handling of the incidents based on the relevant factors. Because of resource limitations, incidents should not be handled on a first-come, first-served basis\n\n---\n\n[Source 3: MITRE ATT&CK \u2014 T1195.001: Compromise Software Dependencies and Development Tools]\n, unpatched software, or other security weaknesses , unpatched software, or other security weaknesses , unpatched software, or other security weaknesses The process helps prioritize remediation efforts by classifying vulnerabilities based on risk and impact, reducing the likelihood of exploitation by adversaries. This mitigation can be implemented through the following measures: Proactive Identification of Vulnerabilities - Implementation: Use tools like Ness - Software updates ensure systems are protected against known vulnerabilities by applying patches and upgrades provided by vendors\n\nQuestion: How should we prioritise vulnerabilities during an active incident?\n\nProvide 3 concise, actionable guidelines based on the context above:",
+    "answer": "Based on the context provided, here are three concise, actionable guidelines for prioritizing vulnerabilities during an active incident:\n\n1. **Classify vulnerabilities based on risk and impact**: Use a risk assessment framework to categorize vulnerabilities into high, medium, or low risk categories, considering factors such as exploitability, potential damage, and likelihood of exploitation.\n2. **Prioritize remediation efforts using the MITRE ATT&CK framework**: Utilize the MITRE ATT&CK framework's classification system to prioritize vulnerabilities based on their likelihood of being exploited by adversaries. This will help focus remediation efforts on the most critical vulnerabilities first.\n3. **Implement proactive identification and patching measures**: Regularly scan systems for known vulnerabilities using tools like Ness, and apply patches and upgrades provided by vendors in a timely manner to reduce the attack surface and prevent exploitation.\n\nNote: The context does not provide explicit guidance on prioritizing vulnerabilities during an active incident. However, these guidelines are based on general best practices and recommendations from NIST SP 800-61r2 and MITRE ATT&CK."
+  },
+  {
+    "question": "What evidence should we preserve for forensic analysis during an incident?",
+    "context_chunks": [
+      {
+        "text": "most other actions that can be taken at this stage most other actions that can be taken at this stage most other actions that can be taken at this stage From an evidentiary standpoint, it is much better to get a snapshot of the system as-is rather than doing so after incident handlers, system administrators, and others have inadvertently altered the state of the machine during the investigation. Users and system administrators should be made aware of the steps that they should take to preserve evidence. See NIST SP 800-86, Guide to Integrating Forensic Techniques into Incident Response, for additional information on preserving evidence",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_46",
+        "score": 0.7002
+      },
+      {
+        "text": "for additional information on preserving evidence for additional information on preserving evidence for additional information on preserving evidence 42 NIST SP 800-86, Guide to Integrating Forensic Techniques into Incident Response, provides detailed information on establishing a forensic capability. It focuses on forensic techniques for PCs, but much of the material is applicable to other systems. The document can be found at http://csrc.nist.gov/publications/PubsSPs.html#800-86. 43 Evidence gathering and handling is not typically performed for every incident that occurs\u2014for example, most malware incidents do not merit evidence acquisition",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_46",
+        "score": 0.6936
+      },
+      {
+        "text": "COMPUTER SECURITY INCIDENT HANDLING GUIDE 5. What sources of evidence, if any, should the organization acquire? How would the evidence be acquired? Where would it be stored? How long should it be retained? (Sections 3.2.5, 3.3.2, 3.4.3) Post-Incident Activity: 1. Who would attend the lessons learned meeting regarding this incident? (Section 3.4.1) 2. What could be done to prevent similar incidents from occurring in the future? (Section 3.1.2) 3",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_63",
+        "score": 0.6267
+      }
+    ],
+    "prompt": "You are a cybersecurity expert helping practitioners with incident response.\nUse ONLY the following context to answer the question. If the context doesn't contain enough information, say so explicitly rather than guessing.\n\nContext:\n[Source 1: NIST SP 800-61r2 \u2014 page_46]\nmost other actions that can be taken at this stage most other actions that can be taken at this stage most other actions that can be taken at this stage From an evidentiary standpoint, it is much better to get a snapshot of the system as-is rather than doing so after incident handlers, system administrators, and others have inadvertently altered the state of the machine during the investigation. Users and system administrators should be made aware of the steps that they should take to preserve evidence. See NIST SP 800-86, Guide to Integrating Forensic Techniques into Incident Response, for additional information on preserving evidence\n\n---\n\n[Source 2: NIST SP 800-61r2 \u2014 page_46]\nfor additional information on preserving evidence for additional information on preserving evidence for additional information on preserving evidence 42 NIST SP 800-86, Guide to Integrating Forensic Techniques into Incident Response, provides detailed information on establishing a forensic capability. It focuses on forensic techniques for PCs, but much of the material is applicable to other systems. The document can be found at http://csrc.nist.gov/publications/PubsSPs.html#800-86. 43 Evidence gathering and handling is not typically performed for every incident that occurs\u2014for example, most malware incidents do not merit evidence acquisition\n\n---\n\n[Source 3: NIST SP 800-61r2 \u2014 page_63]\nCOMPUTER SECURITY INCIDENT HANDLING GUIDE 5. What sources of evidence, if any, should the organization acquire? How would the evidence be acquired? Where would it be stored? How long should it be retained? (Sections 3.2.5, 3.3.2, 3.4.3) Post-Incident Activity: 1. Who would attend the lessons learned meeting regarding this incident? (Section 3.4.1) 2. What could be done to prevent similar incidents from occurring in the future? (Section 3.1.2) 3\n\nQuestion: What evidence should we preserve for forensic analysis during an incident?\n\nProvide 3 concise, actionable guidelines based on the context above:",
+    "answer": "Based on the provided context, here are three concise, actionable guidelines for preserving evidence for forensic analysis during an incident:\n\n1. **Preserve a snapshot of the system as-is**: Avoid altering the state of the machine during the investigation to ensure an accurate representation of the compromised system.\n2. **Inform users and system administrators about preservation steps**: Educate them on how to preserve evidence, such as not deleting logs or modifying system files, to maintain the integrity of the incident response process.\n3. **Acquire relevant evidence only when necessary**: Only collect evidence for incidents where it is deemed necessary, as gathering evidence for every incident may not be justified (e.g., most malware incidents do not require evidence acquisition)."
+  },
+  {
+    "question": "How do we recover systems safely after a malware infection?",
+    "context_chunks": [
+      {
+        "text": "Q: Best practices for handling computer viruses I realize this question may be quite broad (and hopefully not a violation of the FAQs), but I'm interested in hearing how many of you handle a computer infected with Malware. In a small-to-medium business (heck, even large businesses like the New York Times), acquiring malware seems like an inevitability",
+        "source": "Stack Exchange Security",
+        "url": "https://security.stackexchange.com/questions/30091/best-practices-for-handling-computer-viruses",
+        "date": "",
+        "section": "Best practices for handling computer viruses",
+        "score": 0.6824
+      },
+      {
+        "text": "e is that even \"nuking it from orbit\" isn't enough e is that even \"nuking it from orbit\" isn't enough e is that even \"nuking it from orbit\" isn't enough So, to understand what we need to do to restore an infected machine to a known-good state, it'd help to understand all of the ways that malware could stay resident even after you replace the hard disk and re-flash the BIOS. More background: this page summarizes what Dragos has reported about the mysterious malware he was infected with. See also this outstanding answer from Gilles.",
+        "source": "Stack Exchange Security",
+        "url": "https://security.stackexchange.com/questions/44750/malware-that-can-survive-bios-re-flashing",
+        "date": "",
+        "section": "Malware that can survive BIOS re-flashing",
+        "score": 0.6695
+      },
+      {
+        "text": "Q: Malware that can survive BIOS re-flashing The well-respected security consultant Dragos Ruiu is reporting that he has been infected with mysterious malware that can survive re-installation of the OS and re-flashing of the OS. In other words, he has taken an infected machine, wiped it, airgapped it, reflashed its BIOS, replaced its disk drive, installed a fresh OS -- and after booting the new OS, it was still infected",
+        "source": "Stack Exchange Security",
+        "url": "https://security.stackexchange.com/questions/44750/malware-that-can-survive-bios-re-flashing",
+        "date": "",
+        "section": "Malware that can survive BIOS re-flashing",
+        "score": 0.6649
+      }
+    ],
+    "prompt": "You are a cybersecurity expert helping practitioners with incident response.\nUse ONLY the following context to answer the question. If the context doesn't contain enough information, say so explicitly rather than guessing.\n\nContext:\n[Source 1: Stack Exchange Security \u2014 Best practices for handling computer viruses]\nQ: Best practices for handling computer viruses I realize this question may be quite broad (and hopefully not a violation of the FAQs), but I'm interested in hearing how many of you handle a computer infected with Malware. In a small-to-medium business (heck, even large businesses like the New York Times), acquiring malware seems like an inevitability\n\n---\n\n[Source 2: Stack Exchange Security \u2014 Malware that can survive BIOS re-flashing]\ne is that even \"nuking it from orbit\" isn't enough e is that even \"nuking it from orbit\" isn't enough e is that even \"nuking it from orbit\" isn't enough So, to understand what we need to do to restore an infected machine to a known-good state, it'd help to understand all of the ways that malware could stay resident even after you replace the hard disk and re-flash the BIOS. More background: this page summarizes what Dragos has reported about the mysterious malware he was infected with. See also this outstanding answer from Gilles.\n\n---\n\n[Source 3: Stack Exchange Security \u2014 Malware that can survive BIOS re-flashing]\nQ: Malware that can survive BIOS re-flashing The well-respected security consultant Dragos Ruiu is reporting that he has been infected with mysterious malware that can survive re-installation of the OS and re-flashing of the OS. In other words, he has taken an infected machine, wiped it, airgapped it, reflashed its BIOS, replaced its disk drive, installed a fresh OS -- and after booting the new OS, it was still infected\n\nQuestion: How do we recover systems safely after a malware infection?\n\nProvide 3 concise, actionable guidelines based on the context above:",
+    "answer": "Based on the provided context, here are three concise, actionable guidelines for recovering systems safely after a malware infection:\n\n1. **Air-gapping and physical destruction**: Before attempting to restore the system, physically destroy the infected hardware (e.g., hard disk drive) to prevent the malware from spreading or re-infesting the system.\n2. **Reinstalling the operating system and BIOS**: Reinstall the operating system and re-flash the BIOS on a new, air-gapped machine. This may not be enough to remove all malware, as evidenced by Dragos Ruiu's experience, but it is a crucial step in reducing the risk of re-infection.\n3. **Using a secure boot process and monitoring for signs of infection**: After reinstalling the operating system and BIOS, ensure that the system uses a secure boot process and monitor it closely for signs of malware activity, such as unusual network activity or suspicious system behavior.\n\nPlease note that these guidelines are based on the assumption that air-gapping is not feasible or practical in all cases. In such situations, additional measures may be necessary to ensure the system's safety."
+  },
+  {
+    "question": "What metrics should we track to measure incident response effectiveness?",
+    "context_chunks": [
+      {
+        "text": "ed efficiently and if the outcome was satisfactory ed efficiently and if the outcome was satisfactory ed efficiently and if the outcome was satisfactory Besides using these metrics to measure the team\u2019s success, organizations may also find it useful to periodically audit their incident response programs. Audits will identify problems and deficiencies that can then be corrected",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_51",
+        "score": 0.6986
+      },
+      {
+        "text": "can be analyzed to determine how effective it was can be analyzed to determine how effective it was can be analyzed to determine how effective it was The following are examples of performing an objective assessment of an incident: \u2013 Reviewing logs, forms, reports, and other incident documentation for adherence to established incident response policies and procedures \u2013 Identifying which precursors and indicators of the incident were recorded to determine how effectively the incident was logged and identified \u2013 Determining if the incident caused damage before it was detected 46 Metrics such as the number of incidents handled are generally not of value in a",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_50",
+        "score": 0.6956
+      },
+      {
+        "text": "easuring the success of the incident response team easuring the success of the incident response team easuring the success of the incident response team If incident data is collected and stored properly, it should provide several measures of the success (or at least the activities) of the incident response team. Incident data can also be collected to determine if a change to incident response capabilities causes a corresponding change in the team\u2019s performance (e.g., improvements in efficiency, reductions in costs)",
+        "source": "NIST SP 800-61r2",
+        "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+        "date": "2012-08-01",
+        "section": "page_49",
+        "score": 0.6869
+      }
+    ],
+    "prompt": "You are a cybersecurity expert helping practitioners with incident response.\nUse ONLY the following context to answer the question. If the context doesn't contain enough information, say so explicitly rather than guessing.\n\nContext:\n[Source 1: NIST SP 800-61r2 \u2014 page_51]\ned efficiently and if the outcome was satisfactory ed efficiently and if the outcome was satisfactory ed efficiently and if the outcome was satisfactory Besides using these metrics to measure the team\u2019s success, organizations may also find it useful to periodically audit their incident response programs. Audits will identify problems and deficiencies that can then be corrected\n\n---\n\n[Source 2: NIST SP 800-61r2 \u2014 page_50]\ncan be analyzed to determine how effective it was can be analyzed to determine how effective it was can be analyzed to determine how effective it was The following are examples of performing an objective assessment of an incident: \u2013 Reviewing logs, forms, reports, and other incident documentation for adherence to established incident response policies and procedures \u2013 Identifying which precursors and indicators of the incident were recorded to determine how effectively the incident was logged and identified \u2013 Determining if the incident caused damage before it was detected 46 Metrics such as the number of incidents handled are generally not of value in a\n\n---\n\n[Source 3: NIST SP 800-61r2 \u2014 page_49]\neasuring the success of the incident response team easuring the success of the incident response team easuring the success of the incident response team If incident data is collected and stored properly, it should provide several measures of the success (or at least the activities) of the incident response team. Incident data can also be collected to determine if a change to incident response capabilities causes a corresponding change in the team\u2019s performance (e.g., improvements in efficiency, reductions in costs)\n\nQuestion: What metrics should we track to measure incident response effectiveness?\n\nProvide 3 concise, actionable guidelines based on the context above:",
+    "answer": "Based on the provided context from NIST SP 800-61r2, here are three concise, actionable guidelines for tracking metrics to measure incident response effectiveness:\n\n1. **Review logs and documentation**: Analyze logs, forms, reports, and other incident documentation to ensure adherence to established incident response policies and procedures.\n2. **Evaluate incident detection and reporting**: Identify which precursors and indicators of the incident were recorded to determine how effectively the incident was logged and identified. This will help assess the team's ability to detect incidents in a timely manner.\n3. **Assess damage containment and mitigation**: Determine if the incident caused damage before it was detected, as this will indicate the team's effectiveness in containing and mitigating the incident.\n\nThese guidelines focus on objective assessment of incident response capabilities rather than metrics like the number of incidents handled, which are not considered valuable in measuring incident response effectiveness."
+  }
+]

@@ -70,7 +70,8 @@ class ChromaRetriever:
         ids, docs, metas, embs = [], [], [], []
 
         for chunk, emb in zip(chunks, embeddings):
-            doc_id = chunk.get("chunk_id", "")
+            # doc_id = chunk.get("chunk_id", "")
+            doc_id = chunk.get("chunk_id") or chunk.get("id", "")
             if not doc_id:
                 import hashlib
                 doc_id = hashlib.md5(chunk["text"][:100].encode()).hexdigest()[:12]

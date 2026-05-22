@@ -66,7 +66,7 @@ class OllamaGenerator:
 
     def __init__(
         self,
-        model: str = "mistral",
+        model: str = "llama3.2:3b",
         temperature: float = 0.1,
         max_tokens: int = 512,
     ):

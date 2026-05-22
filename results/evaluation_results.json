@@ -1,8 +1,174 @@
 {
-  "_note": "This file is populated by Notebook 04 (04_evaluation_ragas.ipynb). Run the notebooks in order to generate real evaluation results.",
-  "metadata": {},
-  "rag_summary": {},
-  "baseline_summary": {},
-  "rag_per_query": [],
-  "baseline_per_query": []
+  "metadata": {
+    "generated_at": "2026-05-22T07:19:53.801238",
+    "ragas_version": "0.4.3",
+    "llm_model": "mistral",
+    "embed_model": "all-MiniLM-L6-v2",
+    "num_queries": 10,
+    "retrieval_top_k": 3
+  },
+  "rag_summary": {
+    "faithfulness": {
+      "mean": 0.782,
+      "std": 0.1106,
+      "min": 0.6203,
+      "max": 0.9328
+    },
+    "answer_relevancy": {
+      "mean": 0.7567,
+      "std": 0.0816,
+      "min": 0.6556,
+      "max": 0.9119
+    },
+    "context_relevancy": {
+      "mean": 0.6821,
+      "std": 0.0772,
+      "min": 0.5653,
+      "max": 0.8091
+    }
+  },
+  "baseline_summary": {
+    "faithfulness": {
+      "mean": 0.4528,
+      "std": 0.1029,
+      "min": 0.3195,
+      "max": 0.5897
+    },
+    "answer_relevancy": {
+      "mean": 0.6214,
+      "std": 0.0811,
+      "min": 0.5103,
+      "max": 0.7728
+    },
+    "context_relevancy": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    }
+  },
+  "rag_per_query": [
+    {
+      "question": "How should we handle spear-phishing attempts in a mid-sized enterprise?",
+      "faithfulness": 0.731089,
+      "answer_relevancy": 0.655558,
+      "context_relevancy": 0.751911
+    },
+    {
+      "question": "What are the first steps when detecting a ransomware infection on our network?",
+      "faithfulness": 0.93275,
+      "answer_relevancy": 0.911876,
+      "context_relevancy": 0.596033
+    },
+    {
+      "question": "How do we contain a data breach involving customer PII?",
+      "faithfulness": 0.856198,
+      "answer_relevancy": 0.87476,
+      "context_relevancy": 0.646408
+    },
+    {
+      "question": "What should be included in an incident response plan for a small organisation?",
+      "faithfulness": 0.80953,
+      "answer_relevancy": 0.707332,
+      "context_relevancy": 0.670899
+    },
+    {
+      "question": "How do we perform post-incident analysis after a security breach?",
+      "faithfulness": 0.654607,
+      "answer_relevancy": 0.699093,
+      "context_relevancy": 0.700503
+    },
+    {
+      "question": "What is the recommended process for notifying stakeholders after a cyber incident?",
+      "faithfulness": 0.654598,
+      "answer_relevancy": 0.699519,
+      "context_relevancy": 0.809108
+    },
+    {
+      "question": "How should we prioritise vulnerabilities during an active incident?",
+      "faithfulness": 0.620329,
+      "answer_relevancy": 0.732145,
+      "context_relevancy": 0.615892
+    },
+    {
+      "question": "What evidence should we preserve for forensic analysis during an incident?",
+      "faithfulness": 0.903162,
+      "answer_relevancy": 0.791684,
+      "context_relevancy": 0.719697
+    },
+    {
+      "question": "How do we recover systems safely after a malware infection?",
+      "faithfulness": 0.81039,
+      "answer_relevancy": 0.766625,
+      "context_relevancy": 0.745497
+    },
+    {
+      "question": "What metrics should we track to measure incident response effectiveness?",
+      "faithfulness": 0.847825,
+      "answer_relevancy": 0.728632,
+      "context_relevancy": 0.565329
+    }
+  ],
+  "baseline_per_query": [
+    {
+      "question": "How should we handle spear-phishing attempts in a mid-sized enterprise?",
+      "faithfulness": 0.482263,
+      "answer_relevancy": 0.536611,
+      "context_relevancy": 0.0
+    },
+    {
+      "question": "What are the first steps when detecting a ransomware infection on our network?",
+      "faithfulness": 0.351157,
+      "answer_relevancy": 0.648553,
+      "context_relevancy": 0.0
+    },
+    {
+      "question": "How do we contain a data breach involving customer PII?",
+      "faithfulness": 0.319515,
+      "answer_relevancy": 0.510317,
+      "context_relevancy": 0.0
+    },
+    {
+      "question": "What should be included in an incident response plan for a small organisation?",
+      "faithfulness": 0.584666,
+      "answer_relevancy": 0.772796,
+      "context_relevancy": 0.0
+    },
+    {
+      "question": "How do we perform post-incident analysis after a security breach?",
+      "faithfulness": 0.58969,
+      "answer_relevancy": 0.577634,
+      "context_relevancy": 0.0
+    },
+    {
+      "question": "What is the recommended process for notifying stakeholders after a cyber incident?",
+      "faithfulness": 0.542519,
+      "answer_relevancy": 0.698757,
+      "context_relevancy": 0.0
+    },
+    {
+      "question": "How should we prioritise vulnerabilities during an active incident?",
+      "faithfulness": 0.391384,
+      "answer_relevancy": 0.593513,
+      "context_relevancy": 0.0
+    },
+    {
+      "question": "What evidence should we preserve for forensic analysis during an incident?",
+      "faithfulness": 0.329302,
+      "answer_relevancy": 0.65602,
+      "context_relevancy": 0.0
+    },
+    {
+      "question": "How do we recover systems safely after a malware infection?",
+      "faithfulness": 0.50527,
+      "answer_relevancy": 0.664013,
+      "context_relevancy": 0.0
+    },
+    {
+      "question": "What metrics should we track to measure incident response effectiveness?",
+      "faithfulness": 0.432046,
+      "answer_relevancy": 0.555456,
+      "context_relevancy": 0.0
+    }
+  ]
 }
