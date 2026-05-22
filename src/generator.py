@@ -135,7 +135,7 @@ class OllamaGenerator:
 # LangChain-compatible Ollama wrapper (for RAGAS integration)
 # ---------------------------------------------------------------------------
 
-def get_langchain_ollama(model: str = "mistral"):
+def get_langchain_ollama(model: str = "llama3.2:3b"):
     """
     Return a LangChain LLM object backed by local Ollama.
     Used by RAGAS for LLM-as-judge evaluation.
