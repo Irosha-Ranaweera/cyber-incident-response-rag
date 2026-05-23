@@ -1,44 +1,44 @@
 {
   "metadata": {
-    "generated_at": "2026-05-22T18:32:54.328751",
+    "generated_at": "2026-05-23T17:55:26.518244",
     "ragas_version": "0.4.3",
-    "llm_model": "llama3.2:3b",
+    "llm_model": "mistral",
     "embed_model": "all-MiniLM-L6-v2",
     "num_queries": 10,
     "retrieval_top_k": 3
   },
   "rag_summary": {
     "faithfulness": {
-      "mean": 0.782,
-      "std": 0.1106,
-      "min": 0.6203,
-      "max": 0.9328
+      "mean": 0.4212,
+      "std": 0.2053,
+      "min": 0.3118,
+      "max": 1.0
     },
     "answer_relevancy": {
-      "mean": 0.7567,
-      "std": 0.0816,
-      "min": 0.6556,
-      "max": 0.9119
+      "mean": 0.7962,
+      "std": 0.0931,
+      "min": 0.5994,
+      "max": 0.8759
     },
     "context_relevancy": {
-      "mean": 0.6821,
-      "std": 0.0772,
-      "min": 0.5653,
-      "max": 0.8091
+      "mean": 0.5585,
+      "std": 0.0524,
+      "min": 0.5009,
+      "max": 0.6723
     }
   },
   "baseline_summary": {
     "faithfulness": {
-      "mean": 0.4528,
-      "std": 0.1029,
-      "min": 0.3195,
-      "max": 0.5897
+      "mean": 0.1,
+      "std": 0.3162,
+      "min": 0.0,
+      "max": 1.0
     },
     "answer_relevancy": {
-      "mean": 0.6214,
-      "std": 0.0811,
-      "min": 0.5103,
-      "max": 0.7728
+      "mean": 0.6295,
+      "std": 0.2638,
+      "min": 0.0,
+      "max": 0.8711
     },
     "context_relevancy": {
       "mean": 0.0,
@@ -50,124 +50,164 @@
   "rag_per_query": [
     {
       "question": "How should we handle spear-phishing attempts in a mid-sized enterprise?",
-      "faithfulness": 0.731089,
-      "answer_relevancy": 0.655558,
-      "context_relevancy": 0.751911
+      "retrieved_contexts": "['. (That is, except from some rare cases, of course . (That is, except from some rare cases, of course . (That is, except from some rare cases, of course Though preventing another (spear) phishing attack is, of course, not something you can just apply a patch for, it\u2019s a process.) There may be compromises following attack vectors which are hard to detect, e.g. rowhammer, spectre, certain zero-days, an infected package manager opening reverse shells, etc', \"social security numbers may have been compromised social security numbers may have been compromised social security numbers may have been compromised What can I do to protect myself and others from the malicious use of my (and coworker's) info? While I know spear-phishing is a likely path anyone after more information may take, what are some other common attacks that follow hacks like this, and how do I recognize and defend against them?\", 'om the victim rather than executing malicious code om the victim rather than executing malicious code om the victim rather than executing malicious code All forms of phishing are electronically delivered social engineering. Phishing can be targeted, known as spearphishing. In spearphishing, a specific individual, company, or industry will be targeted by the adversary. More generally, adversaries can conduct non-targeted phishing, such as in mass credential harvesting campaigns']",
+      "response": "Based on the provided context, here are three concise, actionable guidelines for handling spear-phishing attempts in a mid-sized enterprise:\n\n1. **Employee Training and Awareness**: Regularly educate employees about the risks and signs of phishing attacks, including spear-phishing. This should cover topics like recognizing suspicious emails, understanding safe practices for clicking links or downloading attachments, and reporting any suspected phishing attempts to IT.\n\n2. **Implement Multi-Factor Authentication (MFA)**: To protect against compromised credentials, implement MFA across all critical systems. This adds an extra layer of security by requiring users to provide two or more verification factors to gain access.\n\n3. **Incident Response Plan**: Have a well-defined incident response plan in place. This should include procedures for detecting and responding to phishing attacks, as well as post-incident analysis to understand the attack vector and prevent future occurrences. The plan should also cover communication with employees, stakeholders, and potentially law enforcement agencies if necessary.",
+      "faithfulness": 0.3224,
+      "answer_relevancy": 0.852317,
+      "context_relevancy": 0.6152
     },
     {
       "question": "What are the first steps when detecting a ransomware infection on our network?",
-      "faithfulness": 0.93275,
-      "answer_relevancy": 0.911876,
-      "context_relevancy": 0.596033
+      "retrieved_contexts": "[\"Q: How do I report new malware? I have a new piece of malware that isn't detected by current anti-virus vendors. How do I report it to them? I want to do a good turn and help protect as many people as possible. What is the best and easiest way to get it to as many anti-virus vendors as possible, to help them detect it? Is there a list of sites where I should upload the sample, or email addresses where I should send it to? I know about Virustotal. I could submit the sample to Virustotal\", 'ncluding viruses, trojans, ransomware, and spyware ncluding viruses, trojans, ransomware, and spyware ncluding viruses, trojans, ransomware, and spyware These solutions continuously monitor endpoints and systems for known malicious patterns and suspicious behaviors that indicate compromise. Antivirus/Antimalware software should be deployed across all devices, with automated updates to ensure protection against the latest threats', 'Technique: Local Storage Discovery Description: Adversaries may enumerate local drives, disks, and/or volumes and their attributes like total or free space and volume serial number. This can be done to prepare for ransomware-related encryption, to perform [Lateral Movement](https://attack.mitre.org/tactics/TA0109), or as a precursor to [Direct Volume Access](https://attack.mitre.org/techniques/T1006)']",
+      "response": "Based on the provided context, here are three concise, actionable guidelines for handling a suspected ransomware infection on a network:\n\n1. Isolate the affected system: To prevent the spread of the ransomware to other systems, immediately disconnect or isolate the infected device from the network. This can be done by turning off the network connection, disabling shared resources, or moving the device to an isolated network segment.\n\n2. Analyze and report the malware: Submit a sample of the ransomware to VirusTotal for initial analysis. This will help identify if any antivirus vendors have detected the malware. If it is not yet detected, you can then submit the sample to relevant antivirus vendors' reporting channels, as detailed in Source 1.\n\n3. Monitor and protect the network: Implement or ensure that antivirus/antimalware software is deployed across all devices on the network, with automated updates to ensure protection against the latest threats (as mentioned in Source 2). Additionally, be vigilant for any suspicious behaviors or activities that may indicate a compromise, such as Local Storage Discovery (Source 3), which can be a precursor to ransomware-related encryption.",
+      "faithfulness": 0.3585,
+      "answer_relevancy": 0.825342,
+      "context_relevancy": 0.5499
     },
     {
       "question": "How do we contain a data breach involving customer PII?",
-      "faithfulness": 0.856198,
-      "answer_relevancy": 0.87476,
-      "context_relevancy": 0.646408
+      "retrieved_contexts": "['movement of sensitive data within an organization movement of sensitive data within an organization movement of sensitive data within an organization This includes protecting data formats indicative of Personally Identifiable Information (PII), intellectual property, or financial data from unauthorized access, transmission, or exfiltration. DLP solutions integrate with network, endpoint, and cloud platforms to enforce security policies and prevent accidental or malici', 'Q: Incident Response - Which logs are of most interest following a social engineered remote desktop attack Unfortunately, someone in my family fell for a phone scam after data was leaked from TalkTalk. As a result, they allowed remote access to two computers and transferred money from their bank account to the value of over \u00a310,000', 'ch scan databases to gather actionable information ch scan databases to gather actionable information ch scan databases to gather actionable information Threat actors can use online resources and lookup tools to harvest information from these services. Adversaries may seek information about their already identified targets, or use these datasets to discover opportunities for successful breaches']",
+      "response": "Based on the provided context, here are three concise, actionable guidelines to contain a data breach involving customer PII:\n\n1. Implement Data Loss Prevention (DLP) solutions: Integrate DLP solutions across network, endpoint, and cloud platforms to enforce security policies that prevent unauthorized access, transmission, or exfiltration of sensitive data such as Personally Identifiable Information (PII), intellectual property, or financial data.\n\n2. Analyze relevant logs: In the event of a social engineered remote desktop attack, focus on analyzing logs related to network activity, user account activity, and application usage to identify any unusual or suspicious behavior that may indicate a data breach.\n\n3. Scan databases for potential threats: Threat actors may scan databases to gather actionable information. Conduct regular database scans to detect any unauthorized access or data exfiltration, and take immediate action to secure the affected systems and prevent further breaches.",
+      "faithfulness": 0.366,
+      "answer_relevancy": 0.875943,
+      "context_relevancy": 0.5105
     },
     {
       "question": "What should be included in an incident response plan for a small organisation?",
-      "faithfulness": 0.80953,
-      "answer_relevancy": 0.707332,
-      "context_relevancy": 0.670899
+      "retrieved_contexts": "['Q: How to make a report after a ddos attack? what information do I need to write on the report? In my company, after a DDOS against a server, my employer asked me to make an analysis of the attack and to write down some stuff. What do you think I need to write down in my report? Is there any available template from a CIRT or another organization that can be used after an incident? What is the best practice about this kind of report? In my first analysis i found where the attack was planned (an IRC channel)', \"Q: How to make people report incidents? I would like to know how you make employees report incidents. Incident reports are a key element of an ISMS. No reports = No discovery of the incident = High chance things go out of control. We have a kind of game: people can give red cards to each other for small incidents. The cards tell them to report the incident, but people don't want to\", 'Q: Is this a good way to manage Incident-Response I m trying to find a good way to deal with incidents. For now these are my thoughts: x Join Logs and analyse with splunk (and alert with rsyslog, splunk is too expensive), x Configuration-Management and automatic Re-Deployment (puppet, capistrano), x Forensic via File-System-Mounting (compare with clean hash-db), Analyse Memory-Dumps for Rootkits (volatilitux)... I would really appreciate some comments, that help me improves.']",
+      "response": "Based on the provided context, here are three concise, actionable guidelines for creating an incident response plan for a small organization:\n\n1. **Detailed Incident Reporting**: Following the first source, it is essential to include detailed information in the incident report after a DDoS attack. The report should cover the attack's timeline, impact, root cause analysis, mitigation steps taken, and preventive measures for future incidents.\n\n2. **Encourage Incident Reporting**: As suggested in the second source, fostering a culture of incident reporting is crucial. This can be achieved by implementing incentives or awareness programs that encourage employees to report incidents promptly. The game concept mentioned could potentially be adapted to motivate employees to report small incidents.\n\n3. **Comprehensive Incident Response Process**: Based on the third source, a good incident response process should include log analysis using tools like Splunk (or alternatives if Splunk is too expensive), configuration management and automatic re-deployment, forensic analysis via file system mounting, and memory dump analysis for rootkit detection. The plan should also outline steps for managing and responding to incidents effectively.",
+      "faithfulness": 0.4131,
+      "answer_relevancy": 0.864596,
+      "context_relevancy": 0.5199
     },
     {
       "question": "How do we perform post-incident analysis after a security breach?",
-      "faithfulness": 0.654607,
-      "answer_relevancy": 0.699093,
-      "context_relevancy": 0.700503
+      "retrieved_contexts": "[\"Q: How do organizations check *what* has been hacked? In the UK, the company TalkTalk was recently hacked. It was later discovered, after 'investigation' that the hack was not as serious as it could have been (and less than expected). I'm wondering: How do organizations (not necessarily TalkTalk -- that's just what prompted me to ask) check what has been hacked? I'm sure there are many ways; but what are the 'main' ones? A (score 174): In a word: Forensics\", 'Q: How to make a report after a ddos attack? what information do I need to write on the report? In my company, after a DDOS against a server, my employer asked me to make an analysis of the attack and to write down some stuff. What do you think I need to write down in my report? Is there any available template from a CIRT or another organization that can be used after an incident? What is the best practice about this kind of report? In my first analysis i found where the attack was planned (an IRC channel)', \"Q: How to evaluate the damage after being hacked It's well known what measures one should take to prevent hackers from hacking their PC. But are there any steps that allows a user to evaluate the damage done by a hacker? Say that I know for sure that someone hacked me yesterday. But I have no idea what they did when they were in my PC. Is there a way to know what files they took (if any) or what exploit the attacker used to gain access?\"]",
+      "response": "1. Forensic Analysis: Perform a thorough forensic investigation to identify the extent of the breach and determine what data was compromised. This involves analyzing system logs, network traffic, and any other relevant evidence to understand the attacker's entry point, actions, and exit strategy.\n\n2. Incident Reporting: Document the incident in a detailed report, including the type of attack (e.g., DDoS), the source of the attack, the impact on the system, the steps taken during the response, and any findings from the forensic analysis. This report can serve as a reference for future investigations and help improve the organization's security measures.\n\n3. Damage Evaluation: Assess the damage caused by the breach, such as identifying which files were accessed or stolen, determining if any sensitive data was exposed, and evaluating the potential financial and reputational impact on the organization. This information can help prioritize remediation efforts and inform decisions about notifying affected parties.",
+      "faithfulness": 0.3572,
+      "answer_relevancy": 0.599387,
+      "context_relevancy": 0.579
     },
     {
       "question": "What is the recommended process for notifying stakeholders after a cyber incident?",
-      "faithfulness": 0.654598,
-      "answer_relevancy": 0.699519,
-      "context_relevancy": 0.809108
+      "retrieved_contexts": "[\"Q: Incident Reporting or Notification Policy domain? I'm writing a company policy on how employees should handle reports of information security related events and notifications that come from vendors, customers, and from people within our organization. e.g. If a customer calls and says their data has been compromised and we're to blame Someone receives unsolicited or suspicious e-mails from our domain. Strange pop-up boxes on workstations etc\", 'ay be necessary to evaluate the risk of compromise ay be necessary to evaluate the risk of compromise ay be necessary to evaluate the risk of compromise Please contact the authoring agencies and applicable vendors through existing support channels available to customers and integrators (see Contact Information ) to receive support, mitigation, and investigation assistance, and engage your cyber incident response plans', 'SA (1-844-729-2472) or your local FBI field office SA (1-844-729-2472) or your local FBI field office SA (1-844-729-2472) or your local FBI field office When available, please include the following information regarding the incident: date, time, and location of the incident; type of activity; number of people affected; type of equipment used for the activity; the name of the submitting company or organization; and a designated point of contact. For NSA cybersecurity guidance inquiries, contact CybersecurityReports@nsa.gov. Entities required to report incidents to DOE should follow established reporting requirements, as appropriate']",
+      "response": "Based on the provided context, here are three concise, actionable guidelines for notifying stakeholders after a cyber incident:\n\n1. Document the Incident: When an information security-related event occurs, gather all relevant details such as date, time, location, type of activity, number of people affected, type of equipment used, and the name of the submitting company or organization. Also, designate a point of contact for further communication.\n\n2. Contact Relevant Authorities: In case of a cyber incident, reach out to the appropriate authorities for assistance, mitigation, and investigation. This includes contacting CISA through their provided support channels (1-844-729-2472) or your local FBI field office.\n\n3. Engage Cyber Incident Response Plans: Activate your company's cyber incident response plans to ensure a coordinated and effective response to the incident. This may involve engaging with vendors, customers, and internal teams as necessary. For NSA cybersecurity guidance inquiries, contact CybersecurityReports@nsa.gov. If required by law or specific industry regulations, follow established reporting requirements to relevant authorities such as DOE.",
+      "faithfulness": 0.3566,
+      "answer_relevancy": 0.867933,
+      "context_relevancy": 0.532
     },
     {
       "question": "How should we prioritise vulnerabilities during an active incident?",
-      "faithfulness": 0.620329,
-      "answer_relevancy": 0.732145,
-      "context_relevancy": 0.615892
+      "retrieved_contexts": "[', unpatched software, or other security weaknesses , unpatched software, or other security weaknesses , unpatched software, or other security weaknesses The process helps prioritize remediation efforts by classifying vulnerabilities based on risk and impact, reducing the likelihood of exploitation by adversaries. This mitigation can be implemented through the following measures: Proactive Identification of Vulnerabilities - Implementation: Use tools like Ness - Software updates ensure systems are protected against known vulnerabilities by applying patches and upgrades provided by vendors', \"n as possible and then take appropriate mitigation n as possible and then take appropriate mitigation n as possible and then take appropriate mitigation n as possible and then take appropriate mitigation measures) in the most timely and effective way? At the moment, I've thought about: making sure a security contact is clearly listed on my website using CVE Details to get a feed for my products if they get published there following security mailing lists as well (see this IT Security answer) ensuring patches are prepared quickly constantly communicating with the bug reporter(s), updating them as progress is being made publicly crediting the researcher(s) for her/their discovery allowing full disclosure some\", \"well as that added by the compromised third-party well as that added by the compromised third-party well as that added by the compromised third-party Mitigations: - Pre-compromise mitigations involve proactive measures and defenses implemented to prevent adversaries from successfully identifying and exploiting weaknesses during the Reconnaissance and Resource Development phases of an attack. These activities focus on reducing an organization's attack surface, identify adversarial preparation efforts, and increase the difficulty for attackers to conduct successful operations\"]",
+      "response": "Based on the provided context, here are three concise, actionable guidelines for prioritizing vulnerabilities during an active incident:\n\n1. Prioritize remediation efforts by classifying vulnerabilities based on risk and impact, as suggested in Source 1. This can help reduce the likelihood of exploitation by adversaries. Use tools like Ness to proactively identify vulnerabilities and ensure software is updated with patches and upgrades provided by vendors.\n\n2. In an active incident, it's crucial to react appropriately when a new vulnerability is discovered. As per Source 2, make sure a security contact is clearly listed on your website, follow security mailing lists, and use services like CVE Details to get a feed for your products if they get published there. Communicate with the bug reporter(s) constantly, update them as progress is being made, and credit the researcher(s) for their discovery.\n\n3. Implement pre-compromise mitigations, as suggested in Source 3. These involve proactive measures and defenses to prevent adversaries from successfully identifying and exploiting weaknesses during the Reconnaissance and Resource Development phases of an attack. This can help reduce an organization's attack surface and increase the difficulty for attackers to conduct successful operations.",
+      "faithfulness": 0.382,
+      "answer_relevancy": 0.873501,
+      "context_relevancy": 0.5627
     },
     {
       "question": "What evidence should we preserve for forensic analysis during an incident?",
-      "faithfulness": 0.903162,
-      "answer_relevancy": 0.791684,
-      "context_relevancy": 0.719697
+      "retrieved_contexts": "['know exactly what data the attacker ran away with know exactly what data the attacker ran away with know exactly what data the attacker ran away with Live Forensics: More properly part of Incident Response, so-called \"Live\" forensics involves logging into the system and looking around. Investigators may enumerate processes, look in applications (e.g. browser history), and explore the file system looking for indications of what happened', 'orts of tools used and findings made in this field orts of tools used and findings made in this field orts of tools used and findings made in this field Anti-Forensics is a hot topic in the comments - basically, \"can\\'t the attacker just hide their traces?\" There are ways to chip away at it - see this list of techniques - but it\\'s far from perfect and not what I\\'d call reliable', \"rs on the network? Bonus: This is a broad question rs on the network? Bonus: This is a broad question rs on the network? Bonus: This is a broad question I can't find any good resources for describing current best practices for dealing with incident response/forensic analysis. Do any resources exist?\"]",
+      "response": "Based on the provided context, here are three concise, actionable guidelines for preserving evidence during a cybersecurity incident for forensic analysis:\n\n1. Logging and System Analysis: Perform live forensics by logging into the affected system and examining processes, applications (e.g., browser history), and the file system to identify indications of the incident.\n\n2. Utilize Forensic Tools: Employ various forensic tools to aid in the investigation process, as there are numerous resources available for this purpose.\n\n3. Anticipate Anti-Forensics Techniques: Be aware that attackers may attempt to hide their traces using anti-forensics techniques. While these methods can be challenging, understanding them will help you better prepare and uncover potential evidence that might have been concealed.",
+      "faithfulness": 0.3118,
+      "answer_relevancy": 0.734493,
+      "context_relevancy": 0.5428
     },
     {
       "question": "How do we recover systems safely after a malware infection?",
-      "faithfulness": 0.81039,
-      "answer_relevancy": 0.766625,
-      "context_relevancy": 0.745497
+      "retrieved_contexts": "[\"Q: Best practices for handling computer viruses I realize this question may be quite broad (and hopefully not a violation of the FAQs), but I'm interested in hearing how many of you handle a computer infected with Malware. In a small-to-medium business (heck, even large businesses like the New York Times), acquiring malware seems like an inevitability\", 'e is that even \"nuking it from orbit\" isn\\'t enough e is that even \"nuking it from orbit\" isn\\'t enough e is that even \"nuking it from orbit\" isn\\'t enough So, to understand what we need to do to restore an infected machine to a known-good state, it\\'d help to understand all of the ways that malware could stay resident even after you replace the hard disk and re-flash the BIOS. More background: this page summarizes what Dragos has reported about the mysterious malware he was infected with. See also this outstanding answer from Gilles.', 'Q: Malware that can survive BIOS re-flashing The well-respected security consultant Dragos Ruiu is reporting that he has been infected with mysterious malware that can survive re-installation of the OS and re-flashing of the OS. In other words, he has taken an infected machine, wiped it, airgapped it, reflashed its BIOS, replaced its disk drive, installed a fresh OS -- and after booting the new OS, it was still infected']",
+      "response": "Based on the provided context, here are three concise, actionable guidelines for recovering systems safely after a malware infection:\n\n1. Thoroughly isolate the infected system: To prevent further spread of malware, it's crucial to isolate the infected machine from the network and other systems as soon as possible. This can be achieved by disconnecting it from the internet, local networks, and any external devices.\n\n2. Replace critical components: Malware can persist even after a hard disk replacement and BIOS re-flashing, as suggested in the context. To ensure a clean slate, consider replacing critical components like the motherboard, CPU, and RAM if there's evidence that they may be compromised.\n\n3. Implement multiple layers of security: To minimize the risk of future infections, it's essential to implement multiple layers of security, such as antivirus software, firewalls, intrusion detection systems, and user education on safe computing practices. Additionally, consider implementing an air-gapped network for sensitive systems or data that cannot be connected to the internet.",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.705239,
+      "context_relevancy": 0.6723
     },
     {
       "question": "What metrics should we track to measure incident response effectiveness?",
-      "faithfulness": 0.847825,
-      "answer_relevancy": 0.728632,
-      "context_relevancy": 0.565329
+      "retrieved_contexts": "[\"Q: Incident Responders: Can you give some examples of Incidents / types of incidents that are suitable for fully or partly automated response? You setup security monitoring - either a full commercial SIEM/SOC or something home-cooked (e.g., rsyslog -> OSSIM / MozDef / Splunk / ...). You also setup some rules so that some event triage is done - and you only get alerts for potential Incidents. I'd like to know what automation is being done beyond this point\", 'Q: Is this a good way to manage Incident-Response I m trying to find a good way to deal with incidents. For now these are my thoughts: x Join Logs and analyse with splunk (and alert with rsyslog, splunk is too expensive), x Configuration-Management and automatic Re-Deployment (puppet, capistrano), x Forensic via File-System-Mounting (compare with clean hash-db), Analyse Memory-Dumps for Rootkits (volatilitux)... I would really appreciate some comments, that help me improves.', \"Q: What are the most valuable information when handling an IT security event/incident? I'm currently looking into reporting processes in information security and I was wondering what kind of information should be reported when an IT security event or incident occurs\"]",
+      "response": "Based on the provided context, here are three concise, actionable guidelines for measuring incident response effectiveness:\n\n1. **Alert Analysis Efficiency**: Measure the time it takes from receiving an alert to determining whether it's a false positive or a genuine security incident. This can help identify areas where automation could be improved or expanded.\n\n2. **Incident Containment and Resolution Time**: Track the time taken to contain and resolve each incident. A shorter resolution time indicates a more effective incident response process.\n\n3. **Post-Incident Forensic Analysis**: Analyze the data collected during and after the incident, such as logs, memory dumps, and file system comparisons, to understand the root cause of the incident, the extent of the damage, and the effectiveness of the response actions taken. This information can help improve future incident response strategies.",
+      "faithfulness": 0.3443,
+      "answer_relevancy": 0.762785,
+      "context_relevancy": 0.5009
     }
   ],
   "baseline_per_query": [
     {
       "question": "How should we handle spear-phishing attempts in a mid-sized enterprise?",
-      "faithfulness": 0.482263,
-      "answer_relevancy": 0.536611,
+      "retrieved_contexts": "[]",
+      "response": "1. **User Education and Awareness**: Regularly train employees on identifying and responding to spear-phishing attempts. This includes recognizing suspicious emails, understanding the tactics used by attackers, and knowing how to report potential threats.\n\n2. **Email Filtering and Security Solutions**: Implement email filtering systems that can identify and block known phishing emails. Additionally, use security solutions like antivirus software, email encryption, and multi-factor authentication to add an extra layer of protection.\n\n3. **Incident Response Plan**: Have a well-defined incident response plan in place. This should outline the steps to be taken when a spear-phishing attempt is detected, including isolating affected systems, investigating the breach, and notifying relevant authorities if necessary. Regularly test and update this plan to ensure it remains effective against evolving threats.",
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.859159,
       "context_relevancy": 0.0
     },
     {
       "question": "What are the first steps when detecting a ransomware infection on our network?",
-      "faithfulness": 0.351157,
-      "answer_relevancy": 0.648553,
+      "retrieved_contexts": "[]",
+      "response": "1. Isolate Affected Systems: Immediately disconnect the infected systems from the network to prevent the spread of the ransomware. This includes disabling network shares, turning off wireless connections, and physically isolating the devices if possible.\n\n2. Gather Evidence: Document the infection thoroughly for future analysis and potential legal action. Collect system logs, screenshots of ransom messages, and any other relevant data that can help identify the type of ransomware and its entry point into your network.\n\n3. Engage Experts and Law Enforcement: If you have a cybersecurity incident response team (CSIRT), activate it immediately. If not, consider hiring an external expert to assist with the investigation and recovery process. Additionally, report the incident to law enforcement agencies, as they may be able to provide guidance or assistance in dealing with the ransomware attackers.",
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.87106,
       "context_relevancy": 0.0
     },
     {
       "question": "How do we contain a data breach involving customer PII?",
-      "faithfulness": 0.319515,
-      "answer_relevancy": 0.510317,
+      "retrieved_contexts": "[]",
+      "response": "1. Isolate Affected Systems: Immediately disconnect and isolate the systems that are believed to be compromised from the network to prevent further spread of the breach. This includes disabling any unnecessary services, changing passwords, and implementing firewall rules.\n\n2. Gather Evidence: Preserve evidence by collecting logs, system images, and other relevant data from affected systems. This information will be crucial for identifying the root cause of the breach, understanding the extent of the damage, and improving your organization's security measures in the future.\n\n3. Notify Relevant Parties: Inform customers whose personal information has been compromised about the data breach as soon as possible. Provide them with steps they can take to protect themselves, such as changing passwords or monitoring their accounts for suspicious activity. Additionally, notify law enforcement and regulatory bodies if required by your jurisdiction's data protection laws.",
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.681029,
       "context_relevancy": 0.0
     },
     {
       "question": "What should be included in an incident response plan for a small organisation?",
-      "faithfulness": 0.584666,
-      "answer_relevancy": 0.772796,
+      "retrieved_contexts": "[]",
+      "response": "1. **Identification and Classification**: Clearly define the types of incidents that your organization may encounter, such as malware attacks, data breaches, or phishing attempts. Each incident type should have a specific response strategy.\n\n2. **Incident Response Team (IRT) Structure**: Establish an IRT with designated roles and responsibilities. This team should include individuals from various departments like IT, legal, HR, and public relations to ensure a comprehensive response.\n\n3. **Preparation and Training**: Develop and document procedures for each step of the incident response process (prepare, detect, respond, recover). Regularly train IRT members on these procedures to ensure they are prepared to act quickly and effectively when an incident occurs. Additionally, conduct regular drills or simulations to test and refine your plan.",
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.0,
       "context_relevancy": 0.0
     },
     {
       "question": "How do we perform post-incident analysis after a security breach?",
-      "faithfulness": 0.58969,
-      "answer_relevancy": 0.577634,
+      "retrieved_contexts": "[]",
+      "response": "1. Gather and document evidence: Preserve all relevant data related to the incident, including system logs, network traffic records, and any other potential sources of information. This will help in understanding the scope and nature of the breach, as well as identifying the attack vector and the malicious actor's tactics, techniques, and procedures (TTPs).\n\n2. Analyze the evidence: Use specialized tools and techniques to analyze the collected data and identify patterns, anomalies, and potential indicators of compromise (IOCs). Collaborate with threat intelligence platforms and other trusted sources to cross-reference IOCs and gain insights into the attacker's motivations, affiliations, and likely future targets.\n\n3. Develop a remediation plan: Based on the findings from the evidence analysis, create a comprehensive remediation plan that addresses all identified vulnerabilities, compromised systems, and malicious artifacts. This may include patching software, updating security configurations, and implementing additional controls to prevent similar incidents in the future. Additionally, document lessons learned and best practices for incident response to improve organizational resilience against cyber threats.",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.672112,
       "context_relevancy": 0.0
     },
     {
       "question": "What is the recommended process for notifying stakeholders after a cyber incident?",
-      "faithfulness": 0.542519,
-      "answer_relevancy": 0.698757,
+      "retrieved_contexts": "[]",
+      "response": "1. **Establish a Communication Plan:** Before any incident occurs, have a well-defined communication plan in place. This plan should outline who needs to be notified, the information they need, and the method of delivery. The plan should also include a clear escalation process for when immediate action is required.\n\n2. **Timely and Accurate Information:** When notifying stakeholders, provide timely and accurate information about the incident. This includes the nature of the incident, the potential impact, steps taken to mitigate the incident, and the current status. Avoid speculation and only share confirmed facts.\n\n3. **Maintain Transparency and Empathy:** Maintain transparency throughout the notification process. Be open about what is known and what is still being investigated. Show empathy towards the stakeholders and assure them that steps are being taken to resolve the issue. Provide regular updates as more information becomes available. This will help build trust and demonstrate your commitment to addressing the incident effectively.",
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.50101,
       "context_relevancy": 0.0
     },
     {
       "question": "How should we prioritise vulnerabilities during an active incident?",
-      "faithfulness": 0.391384,
-      "answer_relevancy": 0.593513,
+      "retrieved_contexts": "[]",
+      "response": "1. Criticality and Impact Assessment: Prioritize vulnerabilities based on their potential impact on the system, data, and business operations. Vulnerabilities that pose a higher risk of causing significant damage or disruption should be addressed first.\n\n2. Exploitation Likelihood: Give priority to vulnerabilities that are known to be actively exploited in the wild. This includes zero-day exploits and those for which public proof-of-concept (PoC) code is available.\n\n3. Mitigation Feasibility: Prioritize vulnerabilities for which effective mitigations or patches are available. Implementing these solutions can help reduce the risk of further compromise while you investigate and remediate the ongoing incident. Always ensure that any patches or updates do not introduce new vulnerabilities or conflicts with existing system configurations.",
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.705558,
       "context_relevancy": 0.0
     },
     {
       "question": "What evidence should we preserve for forensic analysis during an incident?",
-      "faithfulness": 0.329302,
-      "answer_relevancy": 0.65602,
+      "retrieved_contexts": "[]",
+      "response": "1. System Images: Create and preserve system images of affected systems as soon as possible. This includes memory (RAM) dumps, disk images, and network traffic captures. These images can provide valuable insights into the nature of the incident, the attacker's actions, and potential entry points.\n\n2. Log Files: Collect and secure log files from all relevant systems, including firewalls, servers, workstations, and network devices. Log files can help identify the timeline of events, user activities, and any unusual or suspicious behavior that may have led to or resulted from the incident.\n\n3. Artifacts: Preserve any artifacts related to the incident, such as malware samples, compromised files, and configuration changes. These artifacts can be analyzed by forensic tools to understand the attacker's tactics, techniques, and procedures (TTPs), which can aid in threat hunting and improving your organization's security posture.",
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.427197,
       "context_relevancy": 0.0
     },
     {
       "question": "How do we recover systems safely after a malware infection?",
-      "faithfulness": 0.50527,
-      "answer_relevancy": 0.664013,
+      "retrieved_contexts": "[]",
+      "response": "1. Isolate Affected Systems: Immediately disconnect the infected system from the network to prevent the spread of malware. If possible, power off the system and connect it to an isolated network for further analysis and recovery.\n\n2. Analyze Malware: Use specialized tools like antivirus software, network forensic analysis tools, or incident response teams to identify the type of malware, understand its behavior, and gather evidence for future investigations.\n\n3. Restore Systems: After identifying the malware, use a combination of manual removal techniques, system restore points, or clean backup images to remove the infection from the affected systems. Ensure that all software, operating systems, and security solutions are updated before reconnecting the system to the network. Additionally, perform a thorough review of security policies and implement additional safeguards to prevent future infections.",
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.80143,
       "context_relevancy": 0.0
     },
     {
       "question": "What metrics should we track to measure incident response effectiveness?",
-      "faithfulness": 0.432046,
-      "answer_relevancy": 0.555456,
+      "retrieved_contexts": "[]",
+      "response": "1. Time to Detect (TTD): Measure the time it takes from when an incident occurs to when it is identified. A shorter TTD indicates a more effective detection system and quicker response.\n\n2. Time to Contain (TTC): This measures the time it takes to isolate and stop the spread of the threat once detected. A lower TTC means that the incident was contained quickly, reducing potential damage.\n\n3. Time to Eradicate (TTE): This metric measures the time it takes to completely remove the threat from the system after containment. A shorter TTE indicates a successful and efficient removal of the threat.\n\nBy tracking these metrics, you can identify areas for improvement in your incident response process, ultimately leading to a more effective and efficient response to cyber threats.",
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.776012,
       "context_relevancy": 0.0
     }
   ]
