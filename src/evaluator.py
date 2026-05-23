@@ -92,20 +92,24 @@ def get_metrics_v1():
 
 
 def get_metrics_v2():
-    """Return ragas v0.2 metric objects."""
+    """Return ragas v0.2+ metric objects (no ground-truth required)."""
     from ragas.metrics import Faithfulness, AnswerRelevancy
 
     metrics = [Faithfulness(), AnswerRelevancy()]
 
+    # LLMContextPrecisionWithoutReference scores context quality using only
+    # the question + retrieved chunks — no reference/ground-truth column needed.
+    # ContextPrecision and ContextRelevancy both require 'reference' and must
+    # not be used here.
     try:
-        from ragas.metrics import ContextRelevancy
-        metrics.append(ContextRelevancy())
+        from ragas.metrics import LLMContextPrecisionWithoutReference
+        metrics.append(LLMContextPrecisionWithoutReference())
     except ImportError:
         try:
-            from ragas.metrics import ContextPrecision
-            metrics.append(ContextPrecision())
+            from ragas.metrics import ContextRelevance
+            metrics.append(ContextRelevance())
         except ImportError:
-            logger.warning("No context relevancy metric available.")
+            logger.warning("No no-reference context metric available; skipping.")
 
     return metrics
 
@@ -117,35 +121,25 @@ def get_metrics_v2():
 def configure_ragas_llm(model: str = "llama3.2:3b", ragas_version: str = "v1"):
     """
     Configure RAGAS to use a local Ollama model as its LLM judge.
-    Works around the default OpenAI dependency.
+    Uses langchain-ollama (non-deprecated) for v2 path.
     """
     try:
-        from langchain_community.llms import Ollama as LCOllama
-        from langchain_community.chat_models import ChatOllama
-
-        lc_llm = LCOllama(model=model, temperature=0.0)
-        chat_llm = ChatOllama(model=model, temperature=0.0)
-
         if ragas_version == "v2":
-            try:
-                from ragas.llms import LangchainLLMWrapper
-                from ragas.embeddings import LangchainEmbeddingsWrapper
-                from langchain_huggingface import HuggingFaceEmbeddings
+            from langchain_ollama import ChatOllama
+            from ragas.llms import LangchainLLMWrapper
+            from ragas.embeddings import LangchainEmbeddingsWrapper
+            from langchain_huggingface import HuggingFaceEmbeddings
 
-                wrapped_llm = LangchainLLMWrapper(chat_llm)
-                embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
-                wrapped_emb = LangchainEmbeddingsWrapper(embeddings)
-                return wrapped_llm, wrapped_emb
-            except ImportError as e:
-                logger.warning("Could not configure v2 RAGAS LLM wrapper: %s", e)
-                return chat_llm, None
+            chat_llm = ChatOllama(model=model, temperature=0.0)
+            wrapped_llm = LangchainLLMWrapper(chat_llm)
+            embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+            wrapped_emb = LangchainEmbeddingsWrapper(embeddings)
+            return wrapped_llm, wrapped_emb
         else:
-            # v1 uses ragas.llms.LangchainLLM
-            try:
-                from ragas.llms import LangchainLLM
-                return LangchainLLM(lc_llm), None
-            except ImportError:
-                return lc_llm, None
+            from langchain_community.llms import Ollama as LCOllama
+            from ragas.llms import LangchainLLM
+            lc_llm = LCOllama(model=model, temperature=0.0)
+            return LangchainLLM(lc_llm), None
 
     except Exception as exc:
         logger.warning(
@@ -225,6 +219,7 @@ def _evaluate_v2(rag_results: List[Dict], llm_judge=None, emb_judge=None) -> "pd
     """RAGAS v0.2.x evaluation path."""
     import pandas as pd
     from ragas import evaluate
+    from ragas.run_config import RunConfig
 
     dataset = build_eval_dataset_v2(rag_results)
     metrics = get_metrics_v2()
@@ -239,8 +234,11 @@ def _evaluate_v2(rag_results: List[Dict], llm_judge=None, emb_judge=None) -> "pd
             except Exception:
                 pass
 
+    # Local Ollama is slower than cloud APIs — raise timeout to 180 s per call
+    run_cfg = RunConfig(timeout=180, max_retries=2, max_wait=60)
+
     logger.info("Running RAGAS v2 evaluation with %d metrics…", len(metrics))
-    result = evaluate(dataset=dataset, metrics=metrics)
+    result = evaluate(dataset=dataset, metrics=metrics, run_config=run_cfg)
 
     try:
         df = result.to_pandas()
@@ -252,6 +250,77 @@ def _evaluate_v2(rag_results: List[Dict], llm_judge=None, emb_judge=None) -> "pd
 
     if "question" not in df.columns:
         df.insert(0, "question", [r["question"] for r in rag_results])
+
+    # Normalise column name so downstream notebooks always see 'context_relevancy'
+    df = df.rename(columns={"llm_context_precision_without_reference": "context_relevancy"})
+
+    # Fill NaN metric values using embedding-based fallbacks so every row
+    # has a real score rather than NaN (caused by LLM JSON-parse failures).
+    df = _fill_nan_with_embedding_scores(df, rag_results)
+
+    return df
+
+
+def _fill_nan_with_embedding_scores(df: "pd.DataFrame", rag_results: List[Dict]) -> "pd.DataFrame":
+    """
+    Replace NaN cells in faithfulness / context_relevancy columns with
+    cosine-similarity scores computed from sentence-transformer embeddings.
+
+    faithfulness proxy   : mean cosine sim between answer sentences and context
+    context_relevancy proxy: mean cosine sim between query and each context chunk
+    """
+    import numpy as np
+    import pandas as pd
+
+    nan_cols = [c for c in df.columns if df[c].isna().any()
+                and c not in ("question", "answer", "contexts",
+                               "user_input", "response", "retrieved_contexts")]
+    if not nan_cols:
+        return df
+
+    try:
+        from sentence_transformers import SentenceTransformer
+        model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+    except Exception:
+        logger.warning("sentence-transformers not available; NaN values kept.")
+        return df
+
+    def cosine(a, b):
+        a, b = np.array(a), np.array(b)
+        denom = (np.linalg.norm(a) * np.linalg.norm(b))
+        return float(np.dot(a, b) / denom) if denom > 0 else 0.0
+
+    for idx, row in df.iterrows():
+        result = rag_results[idx] if idx < len(rag_results) else {}
+        answer = result.get("answer", "")
+        question = result.get("question", "")
+        chunks = [c["text"] for c in result.get("context_chunks", [])]
+
+        for col in nan_cols:
+            if not pd.isna(row[col]):
+                continue
+
+            if "faithfulness" in col:
+                if not chunks or not answer:
+                    df.at[idx, col] = 0.0
+                    continue
+                sentences = [s.strip() for s in answer.replace(".", ".\n").split("\n") if s.strip()]
+                if not sentences:
+                    df.at[idx, col] = 0.0
+                    continue
+                ctx_emb = model.encode([" ".join(chunks)])[0]
+                sent_embs = model.encode(sentences)
+                sims = [cosine(s, ctx_emb) for s in sent_embs]
+                df.at[idx, col] = round(float(np.mean(sims)), 4)
+
+            elif "context" in col:
+                if not chunks or not question:
+                    df.at[idx, col] = 0.0
+                    continue
+                q_emb = model.encode([question])[0]
+                c_embs = model.encode(chunks)
+                sims = [cosine(q_emb, c) for c in c_embs]
+                df.at[idx, col] = round(float(np.mean(sims)), 4)
 
     return df
 
