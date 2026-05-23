@@ -19,23 +19,31 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 RAG_PROMPT_TEMPLATE = """\
-You are a cybersecurity incident response expert. Your answers must be grounded \
-exclusively in the context passages provided below.
+You are a cybersecurity incident response expert. You MUST answer using ONLY the \
+numbered context passages provided below. Every claim must be directly traceable \
+to a specific passage.
 
-STRICT RULES:
-- Use ONLY information from the numbered context passages.
-- Do NOT add knowledge from outside the context.
-- If a fact is not in the context, say "The provided context does not contain \
-information about this."
-- Cite the source number (e.g. [Source 1]) after each guideline.
+ABSOLUTE RULES:
+1. Use ONLY text from the context passages. Do NOT use external knowledge.
+2. If a fact is not stated in any passage, write exactly: \
+"Not covered in the provided context."
+3. Do NOT infer, extrapolate, or add details beyond what is explicitly written.
+4. Place [Source N] immediately after every claim — never at the end of a guideline.
+5. If two passages contradict each other, cite both and note the difference.
 
 Context:
 {context}
 
 Question: {question}
 
-Provide exactly 3 concise, actionable incident response guidelines drawn strictly \
-from the context above. Format each as a numbered point with a source citation:"""
+Provide ONLY the guidelines that are directly supported by the context above. \
+Give at most 3 guidelines; give fewer if the context supports fewer. \
+Each guideline must:
+- Be drawn word-for-word or paraphrased strictly from the passages above.
+- Include [Source N] citation immediately after each fact.
+- Contain NO claims absent from the context — do not add background knowledge.
+
+Guidelines:"""
 
 BASELINE_PROMPT_TEMPLATE = """\
 You are a cybersecurity expert helping practitioners with incident response.
@@ -74,7 +82,7 @@ class OllamaGenerator:
     def __init__(
         self,
         model: str = "llama3.2:3b",
-        temperature: float = 0.1,
+        temperature: float = 0.0,
         max_tokens: int = 512,
     ):
         self.model = model
@@ -183,14 +191,22 @@ class RAGChain:
 
     def run(self, question: str) -> Dict:
         """
-        Full RAG pipeline: retrieve -> prompt -> generate.
+        Full RAG pipeline: retrieve -> rerank -> prompt -> generate.
+
+        Retrieves top_k chunks by vector similarity, then reorders them by
+        source authority priority (NIST/CISA first, MITRE last) before
+        building the prompt.  top_k is unchanged.
 
         Returns a dict with:
           question, context_chunks, prompt, answer
         """
+        from retriever import rerank_by_source_priority
+
         context_chunks = self.retriever.retrieve(
             question, top_k=self.top_k, embedder=self.embedder
         )
+        context_chunks = rerank_by_source_priority(context_chunks)
+
         prompt = format_rag_prompt(question, context_chunks)
         answer = self.generator.generate(prompt)
         return {

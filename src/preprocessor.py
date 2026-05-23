@@ -147,7 +147,8 @@ def chunk_records(
 
 
 def _chunk_id(record: Dict, idx: int) -> str:
-    key = f"{record.get('source', '')}|{record.get('url', '')}|{idx}"
+    text_sample = record.get("text", "")[:80]
+    key = f"{record.get('source', '')}|{record.get('url', '')}|{record.get('section', '')}|{idx}|{text_sample}"
     return hashlib.md5(key.encode()).hexdigest()[:12]
 
 
@@ -159,6 +160,51 @@ def _text_fingerprint(text: str) -> str:
     """Normalised fingerprint for near-duplicate detection."""
     normalised = re.sub(r"\W+", "", text.lower())
     return hashlib.md5(normalised[:300].encode()).hexdigest()
+
+
+def balance_sources(
+    chunks: List[Dict],
+    mitre_source: str = "MITRE ATT&CK",
+    max_mitre_fraction: float = 0.30,
+    random_seed: int = 42,
+) -> List[Dict]:
+    """
+    Cap MITRE ATT&CK chunks to at most max_mitre_fraction of the total.
+    Randomly samples from MITRE to reach the cap; all other sources are kept intact.
+    """
+    import random
+    random.seed(random_seed)
+
+    mitre = [c for c in chunks if c.get("source", "") == mitre_source]
+    others = [c for c in chunks if c.get("source", "") != mitre_source]
+
+    if not mitre:
+        logger.info("balance_sources: no MITRE ATT&CK chunks found, returning unchanged.")
+        return chunks
+
+    # max_mitre / (others + max_mitre) == max_mitre_fraction
+    # => max_mitre = others * fraction / (1 - fraction)
+    max_mitre = max(1, int(len(others) * max_mitre_fraction / (1.0 - max_mitre_fraction)))
+
+    if len(mitre) > max_mitre:
+        sampled = random.sample(mitre, max_mitre)
+        logger.info(
+            "balance_sources: MITRE ATT&CK %d → %d chunks (%.0f%% of %d total).",
+            len(mitre), max_mitre,
+            100.0 * max_mitre / (len(others) + max_mitre),
+            len(others) + max_mitre,
+        )
+    else:
+        sampled = mitre
+        logger.info(
+            "balance_sources: MITRE ATT&CK already within limit (%d / %d).",
+            len(mitre), max_mitre,
+        )
+
+    balanced = others + sampled
+    random.shuffle(balanced)
+    logger.info("balance_sources: %d total chunks after balancing.", len(balanced))
+    return balanced
 
 
 def deduplicate(chunks: List[Dict], similarity_threshold: int = 200) -> List[Dict]:

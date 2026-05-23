@@ -16,6 +16,39 @@ logger = logging.getLogger(__name__)
 
 COLLECTION_NAME = "cybersecurity_ir"
 
+# ---------------------------------------------------------------------------
+# Source authority priorities (used for reranking after vector retrieval)
+# ---------------------------------------------------------------------------
+
+SOURCE_PRIORITY: Dict[str, int] = {
+    "NIST SP 800-61r2": 5,
+    "CISA Advisory": 5,
+    "Curated Incident Response QA": 4,
+    "Microsoft Security": 4,
+    "SANS": 4,
+    "NCSC": 4,
+    "Stack Exchange Security": 3,
+    "Stack Exchange Security (fallback)": 3,
+    "CISA Advisory (fallback)": 2,
+    "MITRE ATT&CK": 2,
+    "OWASP": 2,
+}
+
+
+def rerank_by_source_priority(chunks: List[Dict]) -> List[Dict]:
+    """
+    Reorder retrieved chunks by a combined score of cosine similarity and
+    source authority priority.  Weights: 60% similarity + 40% priority.
+    NIST/CISA rank highest; MITRE/OWASP lowest.
+    top_k is unchanged — all input chunks are returned, just reordered.
+    """
+    def combined(chunk: Dict) -> float:
+        sim = float(chunk.get("score", 0.5))
+        priority = SOURCE_PRIORITY.get(chunk.get("source", ""), 1)
+        return sim * 0.6 + (priority / 5.0) * 0.4
+
+    return sorted(chunks, key=combined, reverse=True)
+
 
 class ChromaRetriever:
     """
@@ -93,6 +126,14 @@ class ChromaRetriever:
         if not ids:
             logger.info("All chunks already indexed. Nothing to add.")
             return
+
+        # Guard against duplicate IDs within this batch (e.g. from hash collisions)
+        seen_ids: set = set()
+        deduped = [(i, d, m, e) for i, d, m, e in zip(ids, docs, metas, embs)
+                   if not (i in seen_ids or seen_ids.add(i))]
+        if len(deduped) < len(ids):
+            logger.warning("Dropped %d intra-batch duplicate IDs.", len(ids) - len(deduped))
+        ids, docs, metas, embs = (list(x) for x in zip(*deduped)) if deduped else ([], [], [], [])
 
         logger.info("Indexing %d new chunks…", len(ids))
         for i in tqdm(range(0, len(ids), batch_size), desc="Indexing batches"):
@@ -186,9 +227,26 @@ class ChromaRetriever:
 
     def delete_collection(self) -> None:
         """Drop and recreate the collection (for re-indexing from scratch)."""
-        self.client.delete_collection(self.collection_name)
-        self.collection = self.client.get_or_create_collection(
+        try:
+            self.client.delete_collection(self.collection_name)
+        except Exception:
+            pass
+        self.collection = self.client.create_collection(
             name=self.collection_name,
             metadata={"hnsw:space": "cosine"},
         )
         logger.info("Collection '%s' reset.", self.collection_name)
+
+    def reset_and_index(
+        self,
+        chunks: List[Dict],
+        embeddings: List[List[float]],
+        batch_size: int = 500,
+    ) -> None:
+        """
+        Delete the existing collection, recreate it, and index all chunks
+        from scratch.  Prevents stale documents from accumulating across runs.
+        """
+        self.delete_collection()
+        logger.info("Re-indexing %d chunks after reset…", len(chunks))
+        self.index(chunks, embeddings, batch_size=batch_size)
