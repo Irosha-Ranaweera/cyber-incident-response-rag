@@ -331,6 +331,139 @@ def _fill_nan_with_embedding_scores(df: "pd.DataFrame", rag_results: List[Dict])
 # Summary helpers
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# Baseline-only evaluation (AnswerRelevancy only — no context metrics)
+# ---------------------------------------------------------------------------
+
+def get_baseline_metrics_v2():
+    """AnswerRelevancy only — context precision/faithfulness need retrieved context."""
+    from ragas.metrics import AnswerRelevancy
+    return [AnswerRelevancy()]
+
+
+def get_baseline_metrics_v1():
+    from ragas.metrics import answer_relevancy
+    return [answer_relevancy]
+
+
+def _build_baseline_dataset_v2(baseline_results: List[Dict]):
+    """Build a ragas v0.2 EvaluationDataset for baseline (no real context)."""
+    from ragas import EvaluationDataset
+    from ragas.dataset_schema import SingleTurnSample
+
+    samples = [
+        SingleTurnSample(
+            user_input=r["question"],
+            response=r["answer"],
+            retrieved_contexts=[""],
+        )
+        for r in baseline_results
+    ]
+    return EvaluationDataset(samples=samples)
+
+
+def _evaluate_baseline_v1(baseline_results: List[Dict], llm_judge=None) -> "pd.DataFrame":
+    """RAGAS v0.1.x baseline path — answer_relevancy only."""
+    import pandas as pd
+    from ragas import evaluate
+    from datasets import Dataset
+
+    data = {
+        "question": [r["question"] for r in baseline_results],
+        "answer":   [r["answer"]   for r in baseline_results],
+        "contexts": [[""]          for _  in baseline_results],
+    }
+    dataset = Dataset.from_dict(data)
+    metrics = get_baseline_metrics_v1()
+
+    kwargs = {"dataset": dataset, "metrics": metrics}
+    if llm_judge is not None:
+        try:
+            kwargs["llm"] = llm_judge
+        except Exception:
+            pass
+
+    result = evaluate(**kwargs)
+    try:
+        df = result.to_pandas()
+    except Exception:
+        df = pd.DataFrame(result)
+
+    if "question" not in df.columns:
+        df.insert(0, "question", [r["question"] for r in baseline_results])
+    return df
+
+
+def _evaluate_baseline_v2(
+    baseline_results: List[Dict], llm_judge=None, emb_judge=None
+) -> "pd.DataFrame":
+    """RAGAS v0.2.x baseline path — AnswerRelevancy only."""
+    import pandas as pd
+    from ragas import evaluate
+    from ragas.run_config import RunConfig
+
+    dataset = _build_baseline_dataset_v2(baseline_results)
+    metrics = get_baseline_metrics_v2()
+
+    if llm_judge is not None:
+        for m in metrics:
+            try:
+                m.llm = llm_judge
+                if emb_judge is not None and hasattr(m, "embeddings"):
+                    m.embeddings = emb_judge
+            except Exception:
+                pass
+
+    run_cfg = RunConfig(timeout=180, max_retries=2, max_wait=60)
+    result = evaluate(dataset=dataset, metrics=metrics, run_config=run_cfg)
+
+    try:
+        df = result.to_pandas()
+    except Exception:
+        df = pd.DataFrame(result)
+
+    if "question" not in df.columns and "user_input" in df.columns:
+        df = df.rename(columns={"user_input": "question"})
+    if "question" not in df.columns:
+        df.insert(0, "question", [r["question"] for r in baseline_results])
+
+    return df
+
+
+def run_baseline_evaluation(
+    baseline_results: List[Dict],
+    model: str = "llama3.2:3b",
+) -> "pd.DataFrame":
+    """
+    Evaluate baseline (no-RAG) results using AnswerRelevancy only.
+
+    Faithfulness and context precision require retrieved context and are
+    intentionally skipped for the baseline to avoid meaningless scores.
+
+    Parameters
+    ----------
+    baseline_results : list of dicts with keys: question, answer
+    model            : Ollama model name to use as LLM judge
+
+    Returns
+    -------
+    pandas DataFrame with columns: question, answer_relevancy
+    """
+    import pandas as pd
+
+    version = detect_ragas_version()
+    logger.info("Baseline evaluation — ragas %s, metric: AnswerRelevancy only.", version)
+
+    llm_judge, emb_judge = configure_ragas_llm(model, version)
+
+    if version == "v2":
+        df = _evaluate_baseline_v2(baseline_results, llm_judge, emb_judge)
+    else:
+        df = _evaluate_baseline_v1(baseline_results, llm_judge)
+
+    return df
+
+
 def summarise_results(df: "pd.DataFrame") -> Dict:
     """Compute per-metric averages from a RAGAS result DataFrame."""
     metric_cols = [
