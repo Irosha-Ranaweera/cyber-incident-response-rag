@@ -119,16 +119,35 @@ CISA_BASE = "https://www.cisa.gov"
 CISA_ADVISORIES_URL = f"{CISA_BASE}/news-events/cybersecurity-advisories"
 
 
+_CISA_KNOWN_ADVISORIES = [
+    "/news-events/cybersecurity-advisories/aa24-038a",
+    "/news-events/cybersecurity-advisories/aa23-347a",
+    "/news-events/cybersecurity-advisories/aa23-250a",
+    "/news-events/cybersecurity-advisories/aa23-061a",
+    "/news-events/cybersecurity-advisories/aa22-321a",
+    "/news-events/cybersecurity-advisories/aa22-277a",
+    "/news-events/cybersecurity-advisories/aa22-040a",
+    "/news-events/cybersecurity-advisories/aa22-265a",
+    "/news-events/cybersecurity-advisories/aa21-321a",
+    "/news-events/cybersecurity-advisories/aa21-209a",
+    "/news-events/cybersecurity-advisories/aa20-245a",
+    "/news-events/cybersecurity-advisories/aa20-049a",
+]
+
+
 def _parse_advisory_links(html: str) -> List[str]:
     """Extract advisory page URLs from the CISA listing page."""
     soup = BeautifulSoup(html, "html.parser")
     links = []
     for a in soup.find_all("a", href=True):
         href = a["href"]
-        if "/news-events/cybersecurity-advisories/" in href and href != CISA_ADVISORIES_URL:
+        if "/news-events/cybersecurity-advisories/" in href and "?" not in href and href != "/news-events/cybersecurity-advisories":
             full = href if href.startswith("http") else CISA_BASE + href
             if full not in links:
                 links.append(full)
+    # Listing page is JavaScript-rendered; fall back to known advisory URLs
+    if not links:
+        links = [CISA_BASE + path for path in _CISA_KNOWN_ADVISORIES]
     return links
 
 
@@ -505,18 +524,18 @@ def fetch_mitre_attack(raw_dir: str) -> List[Dict]:
 # ---------------------------------------------------------------------------
 
 ACSC_PAGES = [
-    ("https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/ism/cyber-security-guidelines/guidelines-cyber-security-incidents", "Incident Response Guidelines"),
-    ("https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/small-business-cyber-security/cyber-security-basics-for-small-business", "Cyber Security Basics"),
-    ("https://www.cyber.gov.au/resources-business-and-government/maintaining-devices-and-systems/system-hardening-and-administration/system-hardening/hardening-microsoft-windows-10-version-21h1-workstations", "System Hardening"),
-    ("https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/strategies-to-mitigate-cyber-security-incidents", "Mitigation Strategies"),
+    ("https://www.ncsc.gov.uk/collection/incident-management", "Incident Management"),
+    ("https://www.ncsc.gov.uk/guidance/phishing", "Phishing Guidance"),
+    ("https://www.ncsc.gov.uk/guidance/mitigating-malware-and-ransomware-attacks", "Malware and Ransomware Mitigation"),
+    ("https://www.ncsc.gov.uk/guidance/vulnerability-management", "Vulnerability Management"),
 ]
 
 
 def fetch_acsc(raw_dir: str) -> List[Dict]:
-    """Scrape selected ACSC (Australian Cyber Security Centre) guidance pages."""
+    """Scrape NCSC (UK National Cyber Security Centre) guidance pages."""
     cache_path = Path(raw_dir) / "acsc_records.json"
     if cache_path.exists():
-        logger.info("Loading cached ACSC records.")
+        logger.info("Loading cached NCSC records.")
         return json.loads(cache_path.read_text(encoding="utf-8"))
 
     records = []
@@ -525,7 +544,7 @@ def fetch_acsc(raw_dir: str) -> List[Dict]:
             resp = _get(url, timeout=30)
             soup = BeautifulSoup(resp.text, "html.parser")
 
-            for tag in soup(["script", "style", "nav", "footer", "header"]):
+            for tag in soup(["script", "style", "nav", "footer", "header", "aside"]):
                 tag.decompose()
 
             main = soup.find("main") or soup.find("article") or soup.find("div", class_=re.compile(r"content|body|page", re.I))
@@ -536,18 +555,18 @@ def fetch_acsc(raw_dir: str) -> List[Dict]:
             if len(text) > 200:
                 records.append({
                     "text": text,
-                    "source": "ACSC",
+                    "source": "NCSC",
                     "url": url,
                     "date": "",
                     "section": section,
                 })
-                logger.info("ACSC: fetched '%s' (%d chars)", section, len(text))
+                logger.info("NCSC: fetched '%s' (%d chars)", section, len(text))
             time.sleep(1)
         except Exception as exc:
-            logger.warning("ACSC fetch failed for %s: %s", url, exc)
+            logger.warning("NCSC fetch failed for %s: %s", url, exc)
 
     cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
-    logger.info("Fetched %d ACSC records.", len(records))
+    logger.info("Fetched %d NCSC records.", len(records))
     return records
 
 
@@ -608,10 +627,10 @@ def fetch_microsoft_security(raw_dir: str) -> List[Dict]:
 # ---------------------------------------------------------------------------
 
 SANS_PAGES = [
-    ("https://www.sans.org/blog/incident-handlers-handbook/", "SANS Incident Handler's Handbook"),
-    ("https://www.sans.org/blog/sans-incident-response-process/", "SANS Incident Response Process"),
-    ("https://www.sans.org/blog/identifying-ransomware/", "SANS Ransomware Identification"),
-    ("https://www.sans.org/blog/the-anatomy-of-a-breach-disclosure/", "Breach Disclosure"),
+    ("https://www.sans.org/white-papers/33901/", "SANS Incident Handler's Handbook"),
+    ("https://www.sans.org/white-papers/36240/", "SANS Sliding Scale of Cyber Security"),
+    ("https://www.sans.org/white-papers/38775/", "SANS Shell Scripting for IR"),
+    ("https://www.sans.org/white-papers/39290/", "SANS SSRF Detection"),
 ]
 
 
@@ -631,8 +650,8 @@ def fetch_sans(raw_dir: str) -> List[Dict]:
             for tag in soup(["script", "style", "nav", "footer", "header", "aside"]):
                 tag.decompose()
 
-            main = (soup.find("article") or soup.find("div", class_=re.compile(r"post|content|entry|blog", re.I))
-                    or soup.find("main"))
+            main = (soup.find("main") or soup.find("article") or
+                    soup.find("div", class_=re.compile(r"post|content|entry|blog", re.I)))
             container = main or soup
             paragraphs = [p.get_text(" ", strip=True) for p in container.find_all(["p", "li", "h2", "h3"])]
             text = "\n".join(p for p in paragraphs if len(p) > 40)
@@ -703,5 +722,4 @@ def fetch_owasp(raw_dir: str) -> List[Dict]:
 
     cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
     logger.info("Fetched %d OWASP records.", len(records))
-    return records
     return records
