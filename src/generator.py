@@ -36,11 +36,12 @@ Context:
 
 Question: {question}
 
-Provide exactly 3 concise, actionable incident response guidelines. \
+Provide ONLY the guidelines that are directly supported by the context above. \
+Give at most 3 guidelines; give fewer if the context supports fewer. \
 Each guideline must:
-- Be drawn directly from the context above (no external knowledge).
+- Be drawn word-for-word or paraphrased strictly from the passages above.
 - Include [Source N] citation immediately after each fact.
-- Contain no claims absent from the context.
+- Contain NO claims absent from the context — do not add background knowledge.
 
 Guidelines:"""
 
@@ -81,7 +82,7 @@ class OllamaGenerator:
     def __init__(
         self,
         model: str = "llama3.2:3b",
-        temperature: float = 0.1,
+        temperature: float = 0.0,
         max_tokens: int = 512,
     ):
         self.model = model
