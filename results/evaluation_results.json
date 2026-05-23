@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "generated_at": "2026-05-22T18:32:54.328751",
+    "generated_at": "2026-05-23T13:05:01.387860",
     "ragas_version": "0.4.3",
-    "llm_model": "llama3.2:3b",
+    "llm_model": "mistral",
     "embed_model": "all-MiniLM-L6-v2",
     "num_queries": 10,
     "retrieval_top_k": 3
