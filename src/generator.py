@@ -19,16 +19,23 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 RAG_PROMPT_TEMPLATE = """\
-You are a cybersecurity expert helping practitioners with incident response.
-Use ONLY the following context to answer the question. If the context doesn't contain \
-enough information, say so explicitly rather than guessing.
+You are a cybersecurity incident response expert. Your answers must be grounded \
+exclusively in the context passages provided below.
+
+STRICT RULES:
+- Use ONLY information from the numbered context passages.
+- Do NOT add knowledge from outside the context.
+- If a fact is not in the context, say "The provided context does not contain \
+information about this."
+- Cite the source number (e.g. [Source 1]) after each guideline.
 
 Context:
 {context}
 
 Question: {question}
 
-Provide 3 concise, actionable guidelines based on the context above:"""
+Provide exactly 3 concise, actionable incident response guidelines drawn strictly \
+from the context above. Format each as a numbered point with a source citation:"""
 
 BASELINE_PROMPT_TEMPLATE = """\
 You are a cybersecurity expert helping practitioners with incident response.

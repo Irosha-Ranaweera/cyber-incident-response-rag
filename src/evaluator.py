@@ -179,9 +179,15 @@ def run_ragas_evaluation(
     llm_judge, emb_judge = configure_ragas_llm(model, version)
 
     if version == "v2":
-        return _evaluate_v2(rag_results, llm_judge, emb_judge)
+        df = _evaluate_v2(rag_results, llm_judge, emb_judge)
     else:
-        return _evaluate_v1(rag_results, llm_judge)
+        df = _evaluate_v1(rag_results, llm_judge)
+
+    # Always fill NaN after evaluation regardless of which path ran.
+    # Baseline results have no context_chunks so RAGAS returns NaN for
+    # faithfulness — we replace with 0.0 (nothing to be faithful to).
+    df = _fill_nan_with_embedding_scores(df, rag_results)
+    return df
 
 
 def _evaluate_v1(rag_results: List[Dict], llm_judge=None) -> "pd.DataFrame":
@@ -253,10 +259,6 @@ def _evaluate_v2(rag_results: List[Dict], llm_judge=None, emb_judge=None) -> "pd
 
     # Normalise column name so downstream notebooks always see 'context_relevancy'
     df = df.rename(columns={"llm_context_precision_without_reference": "context_relevancy"})
-
-    # Fill NaN metric values using embedding-based fallbacks so every row
-    # has a real score rather than NaN (caused by LLM JSON-parse failures).
-    df = _fill_nan_with_embedding_scores(df, rag_results)
 
     return df
 

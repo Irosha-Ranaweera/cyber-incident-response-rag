@@ -498,4 +498,210 @@ def fetch_mitre_attack(raw_dir: str) -> List[Dict]:
 
     cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2),encoding="utf-8")
     logger.info("Extracted %d ATT&CK technique records.", len(records))
+
+
+# ---------------------------------------------------------------------------
+# ACSC (Australian Cyber Security Centre)
+# ---------------------------------------------------------------------------
+
+ACSC_PAGES = [
+    ("https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/ism/cyber-security-guidelines/guidelines-cyber-security-incidents", "Incident Response Guidelines"),
+    ("https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/small-business-cyber-security/cyber-security-basics-for-small-business", "Cyber Security Basics"),
+    ("https://www.cyber.gov.au/resources-business-and-government/maintaining-devices-and-systems/system-hardening-and-administration/system-hardening/hardening-microsoft-windows-10-version-21h1-workstations", "System Hardening"),
+    ("https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/strategies-to-mitigate-cyber-security-incidents", "Mitigation Strategies"),
+]
+
+
+def fetch_acsc(raw_dir: str) -> List[Dict]:
+    """Scrape selected ACSC (Australian Cyber Security Centre) guidance pages."""
+    cache_path = Path(raw_dir) / "acsc_records.json"
+    if cache_path.exists():
+        logger.info("Loading cached ACSC records.")
+        return json.loads(cache_path.read_text(encoding="utf-8"))
+
+    records = []
+    for url, section in ACSC_PAGES:
+        try:
+            resp = _get(url, timeout=30)
+            soup = BeautifulSoup(resp.text, "html.parser")
+
+            for tag in soup(["script", "style", "nav", "footer", "header"]):
+                tag.decompose()
+
+            main = soup.find("main") or soup.find("article") or soup.find("div", class_=re.compile(r"content|body|page", re.I))
+            container = main or soup
+            paragraphs = [p.get_text(" ", strip=True) for p in container.find_all(["p", "li", "h2", "h3"])]
+            text = "\n".join(p for p in paragraphs if len(p) > 40)
+
+            if len(text) > 200:
+                records.append({
+                    "text": text,
+                    "source": "ACSC",
+                    "url": url,
+                    "date": "",
+                    "section": section,
+                })
+                logger.info("ACSC: fetched '%s' (%d chars)", section, len(text))
+            time.sleep(1)
+        except Exception as exc:
+            logger.warning("ACSC fetch failed for %s: %s", url, exc)
+
+    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
+    logger.info("Fetched %d ACSC records.", len(records))
+    return records
+
+
+# ---------------------------------------------------------------------------
+# Microsoft Security Documentation
+# ---------------------------------------------------------------------------
+
+MICROSOFT_SECURITY_PAGES = [
+    ("https://learn.microsoft.com/en-us/security/operations/incident-response-overview", "Incident Response Overview"),
+    ("https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-phishing", "Phishing Incident Response"),
+    ("https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-ransomware", "Ransomware Incident Response"),
+    ("https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-compromised-malicious-app", "Compromised App Response"),
+    ("https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-password-spray", "Password Spray Response"),
+]
+
+
+def fetch_microsoft_security(raw_dir: str) -> List[Dict]:
+    """Scrape Microsoft Security incident response documentation."""
+    cache_path = Path(raw_dir) / "microsoft_security_records.json"
+    if cache_path.exists():
+        logger.info("Loading cached Microsoft Security records.")
+        return json.loads(cache_path.read_text(encoding="utf-8"))
+
+    records = []
+    for url, section in MICROSOFT_SECURITY_PAGES:
+        try:
+            resp = _get(url, timeout=30)
+            soup = BeautifulSoup(resp.text, "html.parser")
+
+            for tag in soup(["script", "style", "nav", "footer", "aside"]):
+                tag.decompose()
+
+            main = soup.find("main") or soup.find("article") or soup.find("div", {"id": "main-content"})
+            container = main or soup
+            paragraphs = [p.get_text(" ", strip=True) for p in container.find_all(["p", "li", "h2", "h3", "h4"])]
+            text = "\n".join(p for p in paragraphs if len(p) > 40)
+
+            if len(text) > 200:
+                records.append({
+                    "text": text,
+                    "source": "Microsoft Security",
+                    "url": url,
+                    "date": "",
+                    "section": section,
+                })
+                logger.info("Microsoft Security: fetched '%s' (%d chars)", section, len(text))
+            time.sleep(1)
+        except Exception as exc:
+            logger.warning("Microsoft Security fetch failed for %s: %s", url, exc)
+
+    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
+    logger.info("Fetched %d Microsoft Security records.", len(records))
+    return records
+
+
+# ---------------------------------------------------------------------------
+# SANS Incident Response Resources
+# ---------------------------------------------------------------------------
+
+SANS_PAGES = [
+    ("https://www.sans.org/blog/incident-handlers-handbook/", "SANS Incident Handler's Handbook"),
+    ("https://www.sans.org/blog/sans-incident-response-process/", "SANS Incident Response Process"),
+    ("https://www.sans.org/blog/identifying-ransomware/", "SANS Ransomware Identification"),
+    ("https://www.sans.org/blog/the-anatomy-of-a-breach-disclosure/", "Breach Disclosure"),
+]
+
+
+def fetch_sans(raw_dir: str) -> List[Dict]:
+    """Scrape SANS incident response blog posts and guides."""
+    cache_path = Path(raw_dir) / "sans_records.json"
+    if cache_path.exists():
+        logger.info("Loading cached SANS records.")
+        return json.loads(cache_path.read_text(encoding="utf-8"))
+
+    records = []
+    for url, section in SANS_PAGES:
+        try:
+            resp = _get(url, timeout=30)
+            soup = BeautifulSoup(resp.text, "html.parser")
+
+            for tag in soup(["script", "style", "nav", "footer", "header", "aside"]):
+                tag.decompose()
+
+            main = (soup.find("article") or soup.find("div", class_=re.compile(r"post|content|entry|blog", re.I))
+                    or soup.find("main"))
+            container = main or soup
+            paragraphs = [p.get_text(" ", strip=True) for p in container.find_all(["p", "li", "h2", "h3"])]
+            text = "\n".join(p for p in paragraphs if len(p) > 40)
+
+            if len(text) > 200:
+                records.append({
+                    "text": text,
+                    "source": "SANS",
+                    "url": url,
+                    "date": "",
+                    "section": section,
+                })
+                logger.info("SANS: fetched '%s' (%d chars)", section, len(text))
+            time.sleep(1)
+        except Exception as exc:
+            logger.warning("SANS fetch failed for %s: %s", url, exc)
+
+    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
+    logger.info("Fetched %d SANS records.", len(records))
+    return records
+
+
+# ---------------------------------------------------------------------------
+# OWASP
+# ---------------------------------------------------------------------------
+
+OWASP_PAGES = [
+    ("https://owasp.org/www-community/Incident_Response", "OWASP Incident Response"),
+    ("https://owasp.org/www-community/attacks/Phishing", "OWASP Phishing"),
+    ("https://owasp.org/www-community/attacks/Denial_of_Service", "OWASP DoS"),
+    ("https://owasp.org/www-project-web-security-testing-guide/", "OWASP Web Security Testing"),
+]
+
+
+def fetch_owasp(raw_dir: str) -> List[Dict]:
+    """Scrape OWASP incident response and attack reference pages."""
+    cache_path = Path(raw_dir) / "owasp_records.json"
+    if cache_path.exists():
+        logger.info("Loading cached OWASP records.")
+        return json.loads(cache_path.read_text(encoding="utf-8"))
+
+    records = []
+    for url, section in OWASP_PAGES:
+        try:
+            resp = _get(url, timeout=30)
+            soup = BeautifulSoup(resp.text, "html.parser")
+
+            for tag in soup(["script", "style", "nav", "footer", "header"]):
+                tag.decompose()
+
+            main = soup.find("main") or soup.find("article") or soup.find("div", class_=re.compile(r"content|body", re.I))
+            container = main or soup
+            paragraphs = [p.get_text(" ", strip=True) for p in container.find_all(["p", "li", "h2", "h3"])]
+            text = "\n".join(p for p in paragraphs if len(p) > 40)
+
+            if len(text) > 200:
+                records.append({
+                    "text": text,
+                    "source": "OWASP",
+                    "url": url,
+                    "date": "",
+                    "section": section,
+                })
+                logger.info("OWASP: fetched '%s' (%d chars)", section, len(text))
+            time.sleep(1)
+        except Exception as exc:
+            logger.warning("OWASP fetch failed for %s: %s", url, exc)
+
+    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
+    logger.info("Fetched %d OWASP records.", len(records))
+    return records
     return records
