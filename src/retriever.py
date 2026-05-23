@@ -127,6 +127,14 @@ class ChromaRetriever:
             logger.info("All chunks already indexed. Nothing to add.")
             return
 
+        # Guard against duplicate IDs within this batch (e.g. from hash collisions)
+        seen_ids: set = set()
+        deduped = [(i, d, m, e) for i, d, m, e in zip(ids, docs, metas, embs)
+                   if not (i in seen_ids or seen_ids.add(i))]
+        if len(deduped) < len(ids):
+            logger.warning("Dropped %d intra-batch duplicate IDs.", len(ids) - len(deduped))
+        ids, docs, metas, embs = (list(x) for x in zip(*deduped)) if deduped else ([], [], [], [])
+
         logger.info("Indexing %d new chunks…", len(ids))
         for i in tqdm(range(0, len(ids), batch_size), desc="Indexing batches"):
             self.collection.add(

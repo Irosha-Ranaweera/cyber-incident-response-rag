@@ -132,6 +132,36 @@ _CISA_KNOWN_ADVISORIES = [
     "/news-events/cybersecurity-advisories/aa21-209a",
     "/news-events/cybersecurity-advisories/aa20-245a",
     "/news-events/cybersecurity-advisories/aa20-049a",
+    # New advisories
+    "/news-events/cybersecurity-advisories/aa24-190a",
+    "/news-events/cybersecurity-advisories/aa24-131a",
+    "/news-events/cybersecurity-advisories/aa24-109a",
+    "/news-events/cybersecurity-advisories/aa24-060b",
+    "/news-events/cybersecurity-advisories/aa23-325a",
+    "/news-events/cybersecurity-advisories/aa23-319a",
+    "/news-events/cybersecurity-advisories/aa23-239a",
+    "/news-events/cybersecurity-advisories/aa23-215a",
+    "/news-events/cybersecurity-advisories/aa23-131a",
+    "/news-events/cybersecurity-advisories/aa23-108a",
+    "/news-events/cybersecurity-advisories/aa23-075a",
+    "/news-events/cybersecurity-advisories/aa23-040a",
+    "/news-events/cybersecurity-advisories/aa22-335a",
+    "/news-events/cybersecurity-advisories/aa22-320a",
+    "/news-events/cybersecurity-advisories/aa22-257a",
+    "/news-events/cybersecurity-advisories/aa22-228a",
+    "/news-events/cybersecurity-advisories/aa22-174a",
+    "/news-events/cybersecurity-advisories/aa22-158a",
+    "/news-events/cybersecurity-advisories/aa22-137a",
+    "/news-events/cybersecurity-advisories/aa22-131a",
+    "/news-events/cybersecurity-advisories/aa22-074a",
+    "/news-events/cybersecurity-advisories/aa22-057a",
+    "/news-events/cybersecurity-advisories/aa21-265a",
+    "/news-events/cybersecurity-advisories/aa21-243a",
+    "/news-events/cybersecurity-advisories/aa21-131a",
+    "/news-events/cybersecurity-advisories/aa20-283a",
+    "/news-events/cybersecurity-advisories/aa20-258a",
+    "/news-events/cybersecurity-advisories/aa20-133a",
+    "/news-events/cybersecurity-advisories/aa20-006a",
 ]
 
 
@@ -193,7 +223,7 @@ def _extract_advisory_text(html: str, url: str) -> Optional[Dict]:
     }
 
 
-def fetch_cisa_advisories(raw_dir: str, max_advisories: int = 40) -> List[Dict]:
+def fetch_cisa_advisories(raw_dir: str, max_advisories: int = 50) -> List[Dict]:
     """Scrape CISA advisory listing page and fetch individual advisory pages."""
     cache_path = Path(raw_dir) / "cisa_advisories.json"
     if cache_path.exists():
@@ -214,6 +244,12 @@ def fetch_cisa_advisories(raw_dir: str, max_advisories: int = 40) -> List[Dict]:
                 links += _parse_advisory_links(presp.text)
             except Exception:
                 break
+
+        # Always include all known advisory slugs
+        known_links = [CISA_BASE + path for path in _CISA_KNOWN_ADVISORIES]
+        for lnk in known_links:
+            if lnk not in links:
+                links.append(lnk)
 
         # Deduplicate
         links = list(dict.fromkeys(links))[:max_advisories]
@@ -237,7 +273,7 @@ def fetch_cisa_advisories(raw_dir: str, max_advisories: int = 40) -> List[Dict]:
         logger.warning("No CISA records fetched. Using fallback.")
         records = _cisa_fallback()
 
-    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2),encoding="utf-8")
+    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
     logger.info("Saved %d CISA records.", len(records))
     return records
 
@@ -297,34 +333,51 @@ def _cisa_fallback() -> List[Dict]:
 
 SE_API = "https://api.stackexchange.com/2.3"
 
+_SE_TAGS = ["incident-response", "malware", "forensics", "ransomware", "threat-hunting"]
+
 
 def fetch_stackexchange(raw_dir: str, pagesize: int = 100) -> List[Dict]:
-    """Fetch top incident-response Q&As from security.stackexchange.com."""
+    """Fetch top incident-response Q&As from security.stackexchange.com across multiple tags."""
     cache_path = Path(raw_dir) / "stackexchange_ir.json"
     if cache_path.exists():
         logger.info("Loading Stack Exchange data from cache.")
         return json.loads(cache_path.read_text(encoding="utf-8"))
 
     records = []
-    try:
-        params = {
-            "site": "security",
-            "tagged": "incident-response",
-            "sort": "votes",
-            "order": "desc",
-            "pagesize": pagesize,
-            "filter": "withbody",
-            "page": 1,
-        }
-        resp = _get(f"{SE_API}/questions", params=params, timeout=30)
-        data = resp.json()
+    all_questions: Dict[str, Dict] = {}  # question_id -> question object
 
-        question_ids = [str(q["question_id"]) for q in data.get("items", [])]
-        logger.info("Fetched %d questions from Stack Exchange.", len(question_ids))
+    try:
+        # Collect questions across all tags, deduplicating by question_id
+        for tag in _SE_TAGS:
+            logger.info("Fetching Stack Exchange questions for tag: %s", tag)
+            try:
+                params = {
+                    "site": "security",
+                    "tagged": tag,
+                    "sort": "votes",
+                    "order": "desc",
+                    "pagesize": pagesize,
+                    "filter": "withbody",
+                    "page": 1,
+                }
+                resp = _get(f"{SE_API}/questions", params=params, timeout=30)
+                data = resp.json()
+                for q in data.get("items", []):
+                    qid = str(q["question_id"])
+                    if qid not in all_questions:
+                        all_questions[qid] = q
+                logger.info("Tag '%s': got %d questions (total unique so far: %d)",
+                            tag, len(data.get("items", [])), len(all_questions))
+                time.sleep(0.5)
+            except Exception as exc:
+                logger.warning("Failed to fetch questions for tag '%s': %s", tag, exc)
+
+        question_ids = list(all_questions.keys())
+        logger.info("Total unique questions across all tags: %d", len(question_ids))
 
         # Fetch answers in batches of 30
         for i in tqdm(range(0, len(question_ids), 30), desc="Fetching SE answers"):
-            batch = question_ids[i : i + 30]
+            batch = question_ids[i: i + 30]
             ids_str = ";".join(batch)
             ans_params = {
                 "site": "security",
@@ -339,7 +392,7 @@ def fetch_stackexchange(raw_dir: str, pagesize: int = 100) -> List[Dict]:
                     params=ans_params,
                     timeout=30,
                 )
-                answers_by_qid = {}
+                answers_by_qid: Dict[str, List] = {}
                 for ans in ans_resp.json().get("items", []):
                     qid = str(ans["question_id"])
                     if qid not in answers_by_qid:
@@ -350,8 +403,8 @@ def fetch_stackexchange(raw_dir: str, pagesize: int = 100) -> List[Dict]:
                 answers_by_qid = {}
             time.sleep(0.3)
 
-            for q in data["items"][i : i + 30]:
-                qid = str(q["question_id"])
+            for qid in batch:
+                q = all_questions[qid]
                 q_body = BeautifulSoup(q.get("body", ""), "html.parser").get_text()
                 q_title = q.get("title", "")
                 text_parts = [f"Q: {q_title}\n\n{q_body}"]
@@ -375,7 +428,7 @@ def fetch_stackexchange(raw_dir: str, pagesize: int = 100) -> List[Dict]:
     if not records:
         records = _se_fallback()
 
-    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2),encoding="utf-8")
+    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
     logger.info("Saved %d Stack Exchange records.", len(records))
     return records
 
@@ -515,58 +568,87 @@ def fetch_mitre_attack(raw_dir: str) -> List[Dict]:
             "section": f"{ext_id}: {name}",
         })
 
-    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2),encoding="utf-8")
+    cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
     logger.info("Extracted %d ATT&CK technique records.", len(records))
 
 
 # ---------------------------------------------------------------------------
-# ACSC (Australian Cyber Security Centre)
+# ACSC / NCSC / ENISA pages
 # ---------------------------------------------------------------------------
 
 ACSC_PAGES = [
-    ("https://www.ncsc.gov.uk/collection/incident-management", "Incident Management"),
-    ("https://www.ncsc.gov.uk/guidance/phishing", "Phishing Guidance"),
-    ("https://www.ncsc.gov.uk/guidance/mitigating-malware-and-ransomware-attacks", "Malware and Ransomware Mitigation"),
-    ("https://www.ncsc.gov.uk/guidance/vulnerability-management", "Vulnerability Management"),
+    # NCSC (UK)
+    ("https://www.ncsc.gov.uk/collection/incident-management", "NCSC Incident Management", "NCSC"),
+    ("https://www.ncsc.gov.uk/guidance/phishing", "NCSC Phishing Guidance", "NCSC"),
+    ("https://www.ncsc.gov.uk/guidance/mitigating-malware-and-ransomware-attacks", "NCSC Malware Mitigation", "NCSC"),
+    ("https://www.ncsc.gov.uk/guidance/vulnerability-management", "NCSC Vulnerability Management", "NCSC"),
+    ("https://www.ncsc.gov.uk/guidance/ransomware-extortion-and-the-cyber-crime-ecosystem", "NCSC Ransomware Extortion", "NCSC"),
+    ("https://www.ncsc.gov.uk/guidance/common-cyber-attacks-reducing-the-impact", "NCSC Common Cyber Attacks", "NCSC"),
+    ("https://www.ncsc.gov.uk/guidance/introduction-logging-security-purposes", "NCSC Logging for Security", "NCSC"),
+    ("https://www.ncsc.gov.uk/guidance/network-monitoring", "NCSC Network Monitoring", "NCSC"),
+    ("https://www.ncsc.gov.uk/guidance/malware-protection-guidance-introduction", "NCSC Malware Protection", "NCSC"),
+    ("https://www.ncsc.gov.uk/guidance/email-security-and-anti-spoofing", "NCSC Email Security", "NCSC"),
+    ("https://www.ncsc.gov.uk/guidance/10-steps-to-cyber-security", "NCSC 10 Steps to Cyber Security", "NCSC"),
+    ("https://www.ncsc.gov.uk/guidance/zero-trust-architecture", "NCSC Zero Trust Architecture", "NCSC"),
+    ("https://www.ncsc.gov.uk/guidance/supply-chain-security", "NCSC Supply Chain Security", "NCSC"),
+    ("https://www.ncsc.gov.uk/guidance/multi-factor-authentication-online-services", "NCSC MFA Guidance", "NCSC"),
+    # ENISA (EU Cybersecurity Agency)
+    ("https://www.enisa.europa.eu/topics/incident-management", "ENISA Incident Management", "ENISA"),
+    ("https://www.enisa.europa.eu/topics/csirts-in-europe/csirt-capabilities", "ENISA CSIRT Capabilities", "ENISA"),
+    ("https://www.enisa.europa.eu/topics/cyber-threats/threat-landscape", "ENISA Threat Landscape", "ENISA"),
+    ("https://www.enisa.europa.eu/topics/incident-response", "ENISA Incident Response", "ENISA"),
+    ("https://www.enisa.europa.eu/topics/cyber-hygiene", "ENISA Cyber Hygiene", "ENISA"),
+    ("https://www.enisa.europa.eu/topics/csirts-in-europe/good-practice", "ENISA CSIRT Good Practice", "ENISA"),
 ]
 
 
 def fetch_acsc(raw_dir: str) -> List[Dict]:
-    """Scrape NCSC (UK National Cyber Security Centre) guidance pages."""
+    """Scrape NCSC (UK) and ENISA guidance pages."""
     cache_path = Path(raw_dir) / "acsc_records.json"
     if cache_path.exists():
-        logger.info("Loading cached NCSC records.")
-        return json.loads(cache_path.read_text(encoding="utf-8"))
+        data = json.loads(cache_path.read_text(encoding="utf-8"))
+        if data:  # only use cache if non-empty
+            logger.info("Loading cached NCSC/ENISA records.")
+            return data
 
     records = []
-    for url, section in ACSC_PAGES:
+    for entry in ACSC_PAGES:
+        url, section, source_label = entry
         try:
             resp = _get(url, timeout=30)
             soup = BeautifulSoup(resp.text, "html.parser")
-
-            for tag in soup(["script", "style", "nav", "footer", "header", "aside"]):
+            for tag in soup(["script", "style", "nav", "footer", "header", "aside", "noscript"]):
                 tag.decompose()
-
-            main = soup.find("main") or soup.find("article") or soup.find("div", class_=re.compile(r"content|body|page", re.I))
-            container = main or soup
-            paragraphs = [p.get_text(" ", strip=True) for p in container.find_all(["p", "li", "h2", "h3"])]
-            text = "\n".join(p for p in paragraphs if len(p) > 40)
-
+            # Try progressive content extraction
+            text = ""
+            for selector in ["main", "article", '[role="main"]', ".content", ".page-content",
+                             ".guidance-content", "#content", "div.field--type-text-with-summary"]:
+                container = soup.select_one(selector)
+                if container:
+                    paragraphs = [p.get_text(" ", strip=True) for p in container.find_all(["p", "li", "h2", "h3", "h4"])]
+                    text = "\n".join(p for p in paragraphs if len(p) > 30)
+                    if len(text) > 300:
+                        break
+            # Broad fallback: all meaningful text from body
+            if len(text) < 300:
+                body = soup.find("body") or soup
+                paragraphs = [p.get_text(" ", strip=True) for p in body.find_all(["p", "li"])]
+                text = "\n".join(p for p in paragraphs if len(p) > 30)
             if len(text) > 200:
                 records.append({
                     "text": text,
-                    "source": "NCSC",
+                    "source": source_label,
                     "url": url,
                     "date": "",
                     "section": section,
                 })
-                logger.info("NCSC: fetched '%s' (%d chars)", section, len(text))
+                logger.info("%s: fetched '%s' (%d chars)", source_label, section, len(text))
             time.sleep(1)
         except Exception as exc:
-            logger.warning("NCSC fetch failed for %s: %s", url, exc)
+            logger.warning("Fetch failed for %s: %s", url, exc)
 
     cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
-    logger.info("Fetched %d NCSC records.", len(records))
+    logger.info("Fetched %d NCSC/ENISA records.", len(records))
     return records
 
 
@@ -580,6 +662,16 @@ MICROSOFT_SECURITY_PAGES = [
     ("https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-ransomware", "Ransomware Incident Response"),
     ("https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-compromised-malicious-app", "Compromised App Response"),
     ("https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-password-spray", "Password Spray Response"),
+    ("https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-dart-ransomware-approach", "DART Ransomware Approach"),
+    ("https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-app-consent-grant", "App Consent Grant Response"),
+    ("https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-credential-theft", "Credential Theft Response"),
+    ("https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-malware", "Malware Incident Response"),
+    ("https://learn.microsoft.com/en-us/security/operations/security-operations-guide/security-operations-introduction", "Security Operations Guide"),
+    ("https://learn.microsoft.com/en-us/azure/security/fundamentals/incident-response", "Azure Incident Response"),
+    ("https://learn.microsoft.com/en-us/azure/security/fundamentals/best-practices-and-patterns", "Azure Security Best Practices"),
+    ("https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview", "Zero Trust Overview"),
+    ("https://learn.microsoft.com/en-us/defender-endpoint/investigate-incidents", "Defender Investigate Incidents"),
+    ("https://learn.microsoft.com/en-us/security/operations/siem-xdr-overview", "SIEM XDR Overview"),
 ]
 
 
@@ -631,6 +723,10 @@ SANS_PAGES = [
     ("https://www.sans.org/white-papers/36240/", "SANS Sliding Scale of Cyber Security"),
     ("https://www.sans.org/white-papers/38775/", "SANS Shell Scripting for IR"),
     ("https://www.sans.org/white-papers/39290/", "SANS SSRF Detection"),
+    ("https://www.sans.org/white-papers/32998/", "SANS Building IR Capability"),
+    ("https://www.sans.org/white-papers/34840/", "SANS IR Planning"),
+    ("https://www.sans.org/white-papers/36967/", "SANS Memory Forensics"),
+    ("https://www.sans.org/white-papers/37765/", "SANS Email Forensics"),
 ]
 
 
@@ -683,6 +779,10 @@ OWASP_PAGES = [
     ("https://owasp.org/www-community/attacks/Phishing", "OWASP Phishing"),
     ("https://owasp.org/www-community/attacks/Denial_of_Service", "OWASP DoS"),
     ("https://owasp.org/www-project-web-security-testing-guide/", "OWASP Web Security Testing"),
+    ("https://owasp.org/www-community/attacks/SQL_Injection", "OWASP SQL Injection"),
+    ("https://owasp.org/www-community/attacks/Cross_Site_Scripting_(XSS)", "OWASP XSS"),
+    ("https://owasp.org/www-community/controls/Blocking_Brute_Force_Attacks", "OWASP Brute Force Defense"),
+    ("https://owasp.org/www-community/attacks/Command_Injection", "OWASP Command Injection"),
 ]
 
 

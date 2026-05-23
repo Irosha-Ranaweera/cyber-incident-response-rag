@@ -147,7 +147,8 @@ def chunk_records(
 
 
 def _chunk_id(record: Dict, idx: int) -> str:
-    key = f"{record.get('source', '')}|{record.get('url', '')}|{record.get('section', '')}|{idx}"
+    text_sample = record.get("text", "")[:80]
+    key = f"{record.get('source', '')}|{record.get('url', '')}|{record.get('section', '')}|{idx}|{text_sample}"
     return hashlib.md5(key.encode()).hexdigest()[:12]
 
 
