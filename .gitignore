@@ -50,3 +50,6 @@ data/chroma_db/
 
 # Claude Code settings
 .claude/
+
+# Local utility scripts
+run_eval.sh
