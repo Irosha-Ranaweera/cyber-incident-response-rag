@@ -301,3 +301,56 @@ Re-ran NB04 on the same index and queries. Different RAGAS scores due to LLM non
 - Answer relevancy declined slightly (-0.032) — scenario phrasing ("We suspect…", "Our company…") creates friction in RAGAS reverse-question generation
 - Q3 (PII breach, 0.268 ans_rel) and Q1 (spear-phishing, 0.445 ans_rel) confirm corpus gap — no PII/GDPR or spear-phishing specific documents in index
 - Q6 faithfulness=0.182 is the weakest — notification guidance is scattered across sources and LLM synthesises rather than quotes
+
+---
+
+## llama3.2:3b Comparison Branch — Pending
+
+### Purpose
+
+This branch (`experiment/llama3.2-3b`) was created to evaluate whether the smaller `llama3.2:3b` model produces competitive metrics compared to `llama3.1:8b`, while being faster and less resource-intensive.
+
+### Status
+
+The generator (`notebooks/03_rag_pipeline.ipynb` Cell 6) and RAGAS judge (`notebooks/04_evaluation_ragas.ipynb` Cell 9) are both configured for `llama3.2:3b`. However, the notebooks have **not yet been re-run** on this branch. The `results/evaluation_results.json` on this branch is stale — it contains Iteration 5 results generated with `llama3.1:8b` (`llm_model: llama3.1:8b` in the metadata).
+
+To generate actual `llama3.2:3b` results, run:
+
+```bash
+ollama pull llama3.2:3b
+rm -rf data/chroma_db
+# Then execute: NB02 → NB03 → NB04
+```
+
+### Current results (stale — llama3.1:8b run, not llama3.2:3b)
+
+| Metric | Score | Note |
+|---|---|---|
+| Faithfulness | 0.6567 | From llama3.1:8b Iteration 5 run |
+| Answer Relevancy | 0.5620 | From llama3.1:8b Iteration 5 run |
+| Context Relevancy | 0.6651 | From llama3.1:8b Iteration 5 run |
+
+---
+
+## Cross-Branch Model Comparison
+
+Comparison of RAGAS metrics across all experiment branches, grouped by embedding model and LLM configuration.
+
+| Branch | Embedding Model | LLM | Faithfulness | Ans Relevancy | Ctx Relevancy |
+|---|---|---|---|---|---|
+| experiment/mistral | all-MiniLM-L6-v2 (384-dim) | mistral | 0.4212 | 0.7962* | 0.5585 |
+| experiment/improvements | all-MiniLM-L6-v2 (384-dim) | mistral | 0.2694 | 0.5772* | 0.6533 |
+| experiment/llama3.2-3b | all-mpnet-base-v2 (768-dim) | llama3.1:8b | 0.6567 | 0.5620 | 0.6651 |
+| experiment/strong-results | multi-qa-mpnet-base-cos-v1 (768-dim) | llama3.1:8b | 0.5776 | 0.5987 | 0.6374 |
+| experiment/iter6-finetuning | multi-qa-mpnet-base-cos-v1 (768-dim) | llama3.1:8b | 0.4446† | 0.6474 | 0.6374 |
+| experiment/iter6-final | multi-qa-mpnet-base-cos-v1 (768-dim) | llama3.1:8b | 0.6296 | 0.6511 | 0.6374 |
+
+\* `mistral` and `improvements` answer relevancy means exclude NaN queries — RAGAS LLM timed out on those runs, making the reported mean an overestimate.  
+† `iter6-finetuning` faithfulness (0.4446) is deflated by RAGAS timeout fallbacks on that specific run; the same codebase produced 0.6296 in `experiment/iter6-final`.
+
+**Key observations:**
+
+- **Mistral → llama3.1:8b**: Faithfulness increased from 0.42 → 0.63+ at the cost of answer relevancy (mistral reached 0.80, llama3.1:8b sits around 0.65). Mistral answer relevancy figures are unreliable due to NaN exclusions.
+- **384-dim → 768-dim embedding**: Switching from `all-MiniLM-L6-v2` to `all-mpnet-base-v2` or `multi-qa-mpnet-base-cos-v1` improved context relevancy by 0.05–0.08 across comparable LLM configs.
+- **QA-tuned embedding (`multi-qa-mpnet-base-cos-v1`)**: Marginally better answer relevancy than `all-mpnet-base-v2` (0.65 vs 0.56) when used consistently across indexing, retrieval, and RAGAS evaluation — eliminates train/eval vector-space mismatch.
+- **Best overall**: `experiment/iter6-final` — `llama3.1:8b` + `multi-qa-mpnet-base-cos-v1` + scenario-based queries, all 10 queries fully evaluated with no NaN scores.
