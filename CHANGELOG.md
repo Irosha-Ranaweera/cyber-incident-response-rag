@@ -200,3 +200,36 @@ Iteration 4 re-establishes valid evaluation: the index contains only real source
 - Faithfulness improvement is genuine — grounded in real NIST/CISA/MITRE documents, not curated QA
 - Q5 and Q9 answer relevancy = 0.000: RAGAS LLM failed to generate reverse questions (timeout or empty output)
 - Context relevancy dropped overall — 800-char real document chunks are less topically focused than synthetic QA records were
+
+---
+
+### Iteration 4 — Run 2 (re-evaluation, same code)
+
+Re-ran NB04 on the same index and queries. Different RAGAS scores due to LLM non-determinism and timeout fallback (10+ `TimeoutError` exceptions → embedding proxy scores substituted for LLM judge scores).
+
+| Metric | Run 1 | Run 2 | Difference |
+|---|---|---|---|
+| Faithfulness | 0.7809 | 0.5957 | -0.185 |
+| Answer Relevancy | 0.5978 | 0.5935 | -0.004 |
+| Context Relevancy | 0.4643 | 0.5615 | +0.097 |
+| Baseline Ans Relevancy | 0.8529 | 0.8388 | -0.014 |
+
+**Per-query (Iteration 4 — Run 2):**
+
+| Q | Faith | Ans Rel | Ctx Rel | Retrieved sources | Key finding |
+|---|---|---|---|---|---|
+| Q1 | 0.545 | 0.967 | 0.418 | NIST, NIST, NIST | Good retrieval; faithfulness drop vs Run 1 = timeout fallback |
+| Q2 | 0.355 | 0.993 | 0.679 | CISA, CISA, CISA | Timeout fallback on faithfulness (was 1.000) |
+| Q3 | 1.000 | 0.702 | 0.703 | CISA, CISA, CISA | Stable |
+| Q4 | 0.444 | 0.318 | 0.542 | MITRE, MITRE, MITRE | Low ans_rel: MITRE hyperlinks in answer confuse RAGAS NLI |
+| Q5 | 0.250 | 0.000 | 0.579 | MS Security ×3 | Retrieval failure — NIST query pulled Microsoft Security chunks; generator says "no NIST content in context" |
+| Q6 | 1.000 | 0.956 | 0.410 | NIST, CISA, NIST | Stable |
+| Q7 | 0.403 | 0.949 | 0.451 | NIST, MS Security ×2 | Low faithfulness; no CISA BEC advisory retrieved |
+| Q8 | 0.293 | 0.203 | 1.000 | MITRE ×3 | All chunks relevant (1.000 ctx) but about Service hijacking not registry run keys |
+| Q9 | 0.667 | 0.000 | 0.000 | NIST, NIST, NIST | Chunks from wrong NIST sections; no escalation/communication content found |
+| Q10 | 1.000 | 0.846 | 0.833 | NIST, NIST, CISA | Best performing query |
+
+**Root causes of 0.000 scores:**
+- **Q5 ans_rel=0.000**: Retrieval failure — query mentions "NIST SP 800-61r2" but top-3 chunks are all Microsoft Security. Generator correctly notes the mismatch; RAGAS cannot reverse-score a disclaimer answer.
+- **Q9 ans_rel=0.000 + ctx_rel=0.000**: NIST chunks retrieved belong to unrelated sections (e.g. team structure, not detection-phase comms). LLM judge rates all 3 irrelevant; vague answer ("the team would report to certain people") fails RAGAS reverse-question generation.
+- **Q8 low ans_rel=0.203**: Context is perfectly relevant (1.000) but chunks describe Windows Service hijacking, not registry run keys — answer diverges from the specific question intent.
