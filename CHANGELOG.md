@@ -395,3 +395,39 @@ Re-ran NB04 on the same index and queries. Different RAGAS scores due to LLM non
 - Q4 and Q10 were already strong in Iter 6 (0.907, 0.553); the blanket prompt changes (no preamble, vocabulary mirroring) disrupted their generation pattern more than they helped the weaker queries
 - Context relevancy unchanged at 0.705 — no retrieval changes were made
 - Root cause of Q10 failure: vocabulary mirroring rule caused the model to enumerate activities ("reviewing logs", "measuring time") rather than name discrete metrics (MTTD, MTTR); RAGAS reverse-question generation scores these differently
+
+---
+
+### Iteration 7 — Run 2 (post NB04 embed fix)
+
+Re-ran NB03 and NB04 after fixing the remaining embedding model mismatch in NB04. No prompt or retrieval changes from Run 1; score differences are attributable to the embed fix and LLM non-determinism.
+
+**Change from Run 1:** Cell 13 fallback SentenceTransformer in `notebooks/04_evaluation_ragas.ipynb`: `all-mpnet-base-v2` → `multi-qa-mpnet-base-cos-v1` (commit `a09c4cf`)
+
+| Metric | Run 1 | Run 2 | Difference | Target | Status |
+|---|---|---|---|---|---|
+| **Faithfulness** | 0.6038 | **0.5776** | -0.026 | ≥ 0.55 | **✓ TARGET MET** |
+| Answer Relevancy | 0.5910 | 0.5987 | +0.008 | ≥ 0.78 | ✗ -0.181 |
+| Context Relevancy | 0.7050 | 0.6374 | -0.068 | ≥ 0.78 | ✗ -0.143 |
+| Baseline Ans Relevancy | 0.7200 | 0.7216 | +0.002 | — | — |
+
+**Per-query (Iteration 7 — Run 2):**
+
+| Q | Faith | Ans Rel | Ctx Rel | Note |
+|---|---|---|---|---|
+| Q1 | 0.800 | 0.505 | 0.523 | Stable vs Run 1 |
+| Q2 | 1.000 | 0.663 | 0.736 | Stable |
+| Q3 | 0.342 | 0.666 | 0.556 | Stable |
+| Q4 | 0.778 | 0.677 | 0.722 | Major faithfulness improvement vs Run 1 (0.329 → 0.778) — LLM non-determinism |
+| Q5 | 0.534 | 0.667 | 0.643 | Stable |
+| Q6 | 0.579 | 0.557 | 0.641 | Stable |
+| Q7 | 0.349 | 0.735 | 0.613 | AR improved (+0.083) — embed fix corrected a remaining mismatch in RAGAS answer-embedding scoring path |
+| Q8 | 0.229 | 0.566 | 0.617 | Stable |
+| Q9 | 0.875 | 0.512 | 0.640 | CR dropped from 1.000 — LLM judge scored differently on re-run; confirms Q9 1.000 was not a stable ceiling |
+| Q10 | 0.289 | 0.440 | 0.684 | Major faith drop (1.000 → 0.289) and CR drop (1.000 → 0.684) — LLM non-determinism |
+
+**Notes:**
+- Faithfulness target still met (0.5776 ≥ 0.55)
+- Context relevancy declined (-0.068) due to Q9/Q10 no longer hitting 1.000 — confirms those were unstable high scores tied to specific chunk orderings rather than systematic performance
+- Answer relevancy slightly improved (+0.008), likely from the embed fix correcting a residual mismatch in the RAGAS answer-relevancy scoring path
+- Q4 faithfulness variance across runs (0.329 Run 1, 0.778 Run 2) and Q10 variance (1.000 Run 1, 0.289 Run 2) confirm single-run RAGAS faithfulness scores carry substantial uncertainty; true system capability lies in a range rather than a point estimate
