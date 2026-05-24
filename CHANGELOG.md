@@ -274,4 +274,30 @@ Re-ran NB04 on the same index and queries. Different RAGAS scores due to LLM non
 
 ### Results after Iteration 5
 
-*(pending — rebuild index and run nb02 → nb03 → nb04)*
+| Metric | Score | Target | Status | vs Iter 4 Run 2 |
+|---|---|---|---|---|
+| **Faithfulness** | **0.6567** | ≥ 0.55 | **✓ TARGET MET** | +0.061 |
+| Answer Relevancy | 0.5620 | ≥ 0.78 | ✗ -0.22 | -0.032 |
+| Context Relevancy | 0.6651 | ≥ 0.78 | ✗ -0.11 | +0.104 |
+| Baseline Ans Relevancy | 0.7398 | — | — | -0.099 |
+
+**Per-query (Iteration 5):**
+
+| Q | Faith | Ans Rel | Ctx Rel | Retrieved sources | Note |
+|---|---|---|---|---|---|
+| Q1 | 1.000 | 0.445 | 0.544 | NCSC ×3 | Spear-phishing query pulled NCSC chunks; low ans_rel as answer is generic IR advice |
+| Q2 | 0.459 | 0.559 | 0.737 | CISA ×2, MS Security | Good context; faith drop likely RAGAS timeout fallback |
+| Q3 | 1.000 | 0.268 | 0.546 | NIST ×3 | PII breach query; corpus has no PII-specific guidance — NIST IR chunks are generic |
+| Q4 | 0.333 | 0.907 | 0.618 | NIST, MS Security ×2 | High ans_rel; low faith as MS Security chunks paraphrased rather than quoted |
+| Q5 | 0.590 | 0.815 | 0.521 | NIST ×2, MS Security | Post-incident review well answered from NIST; ans_rel above target for this query |
+| Q6 | 0.182 | 0.466 | 0.569 | CISA ×2, NIST | Notification query; very low faith — LLM added detail not in chunks |
+| Q7 | 0.515 | 0.512 | 0.537 | NIST ×2, CISA | Vulnerability prioritisation; weak corpus coverage, average across all metrics |
+| Q8 | 0.889 | 0.517 | 0.579 | NIST ×3 | Evidence preservation well grounded; moderate ans_rel |
+| Q9 | 0.600 | 0.534 | 1.000 | NCSC ×3 | Perfect context relevancy; recovery content well covered in NCSC chunks |
+| Q10 | 1.000 | 0.596 | 1.000 | NIST ×3 | Perfect faithfulness and context; post-incident metrics well covered in NIST |
+
+**Notes:**
+- Context relevancy improved significantly (+0.104 vs Iter 4 Run 2) — scenario queries retrieve more topically coherent chunks
+- Answer relevancy declined slightly (-0.032) — scenario phrasing ("We suspect…", "Our company…") creates friction in RAGAS reverse-question generation
+- Q3 (PII breach, 0.268 ans_rel) and Q1 (spear-phishing, 0.445 ans_rel) confirm corpus gap — no PII/GDPR or spear-phishing specific documents in index
+- Q6 faithfulness=0.182 is the weakest — notification guidance is scattered across sources and LLM synthesises rather than quotes
