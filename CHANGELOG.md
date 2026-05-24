@@ -1,4 +1,4 @@
-# Optimization Changelog — experiment/strong-results
+# Optimization Changelog
 
 **Target:** Faithfulness ≥ 0.55 | Answer Relevancy ≥ 0.78 | Context Relevancy ≥ 0.78
 

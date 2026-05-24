@@ -1,6 +1,6 @@
 # RAG System for Cybersecurity Incident Response Guidelines
 
-A Retrieval-Augmented Generation (RAG) system that provides contextual, grounded answers to cybersecurity incident response queries using knowledge retrieved from eight publicly available sources: NIST SP 800-61r2, CISA Cybersecurity Advisories, NCSC guidance, Microsoft Security documentation, MITRE ATT&CK, Stack Exchange Information Security, SANS guidance, and OWASP.
+A Retrieval-Augmented Generation (RAG) system that provides contextual, grounded answers to cybersecurity incident response queries using knowledge retrieved from nine publicly available sources: NIST SP 800-61r2, CISA Cybersecurity Advisories, NCSC guidance, Microsoft Security documentation, MITRE ATT&CK, Stack Exchange Information Security, SANS guidance, OWASP, and ENISA.
 
 The system is evaluated against a no-RAG baseline using RAGAS metrics (Faithfulness, Answer Relevancy, Context Relevancy). All components run fully locally — no API keys or cloud services required.
 
@@ -73,7 +73,7 @@ Run each notebook top-to-bottom before opening the next one. Delete `data/chroma
 
 | Notebook | Description | Est. Time |
 |---|---|---|
-| `01_data_collection.ipynb` | Scrapes and downloads all 8 data sources (NIST PDF, CISA, NCSC, MITRE ATT&CK, Stack Exchange, Microsoft Security, SANS, OWASP) | 10–20 min |
+| `01_data_collection.ipynb` | Scrapes and downloads all 9 data sources (NIST PDF, CISA, NCSC, Microsoft Security, MITRE ATT&CK, Stack Exchange, SANS, OWASP, ENISA) | 10–20 min |
 | `02_preprocessing_and_indexing.ipynb` | Cleans, chunks (800 chars / 100 overlap), embeds with `multi-qa-mpnet-base-cos-v1`, and indexes into ChromaDB | 10–20 min |
 | `03_rag_pipeline.ipynb` | Runs RAG and baseline on 10 scenario-based practitioner queries; saves answers and retrieved context | 10–20 min |
 | `04_evaluation_ragas.ipynb` | Evaluates with RAGAS (Faithfulness, Answer Relevancy, Context Relevancy) using `llama3.1:8b` as LLM judge | 20–40 min |
@@ -106,14 +106,14 @@ python -c "import chromadb; c = chromadb.PersistentClient('./data/chroma_db'); p
 ```
 RAG design/
 ├── notebooks/
-│   ├── 01_data_collection.ipynb           # Data fetching (8 sources)
+│   ├── 01_data_collection.ipynb           # Data fetching (9 sources)
 │   ├── 02_preprocessing_and_indexing.ipynb # Chunking, embedding, ChromaDB indexing
 │   ├── 03_rag_pipeline.ipynb              # RAG and baseline query execution
 │   ├── 04_evaluation_ragas.ipynb          # RAGAS metric evaluation
 │   ├── 05_analysis_and_results.ipynb      # Charts and written analysis
 │   └── 06_advanced_visualisations.ipynb   # t-SNE, radar, corpus audit
 ├── src/
-│   ├── data_collector.py                  # Data fetching utilities (all 8 sources)
+│   ├── data_collector.py                  # Data fetching utilities (all 9 sources)
 │   ├── preprocessor.py                    # Text cleaning, Markdown stripping, chunking
 │   ├── retriever.py                       # ChromaDB retrieval + source authority reranking
 │   ├── generator.py                       # Ollama LLM interface, RAG and baseline prompts
@@ -155,7 +155,7 @@ RAG design/
 | CISA scraping returns 0 advisories | CISA may rate-limit scrapers; re-run NB01 or use cached `data/raw/` files |
 | ChromaDB import error | `pip install chromadb>=0.5.0` |
 | RAGAS evaluation returns many NaN scores | Local Ollama is under load — close other processes and re-run NB04; NaN cells are filled with embedding proxy scores automatically |
-| RAGAS version error | `pip show ragas` — code handles both v0.1.x and v0.2.x APIs |
+| RAGAS version error | `pip show ragas` — code handles v0.1.x, v0.2.x, and v0.4.x APIs (auto-detected) |
 | Stale retrieval results | Delete `data/chroma_db/` and re-run NB02 before NB03 |
 
 ---
