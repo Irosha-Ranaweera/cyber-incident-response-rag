@@ -23,7 +23,6 @@ COLLECTION_NAME = "cybersecurity_ir"
 SOURCE_PRIORITY: Dict[str, int] = {
     "NIST SP 800-61r2": 5,
     "CISA Advisory": 5,
-    "Curated Incident Response QA": 4,
     "Microsoft Security": 4,
     "SANS": 4,
     "NCSC": 4,
