@@ -140,11 +140,36 @@
 
 ---
 
-## Iteration 4 — Planned
+## Iteration 4 — Implemented
 
-| # | Planned change | Rationale |
+### Changes made
+
+| # | Change | File(s) | Rationale |
+|---|---|---|---|
+| 1 | Curated QA excluded from ChromaDB index | `notebooks/02_preprocessing_and_indexing.ipynb` | Eliminates circular evaluation: curated records were written to match evaluation queries, so retrieval found the curated answer and the LLM copied it verbatim, inflating faithfulness to 1.0 artificially |
+| 2 | 10 evaluation queries revised to map to real source documents only | `notebooks/03_rag_pipeline.ipynb` | All queries now target content in NIST SP 800-61r2 PDF, CISA advisories, or MITRE ATT&CK; no query is designed to match any curated QA text |
+
+### Rationale
+
+Iteration 3 faithfulness of 0.68 was achieved by retrieval finding curated QA records that were specifically written to answer the evaluation queries. This is methodologically invalid — faithfulness was measuring how well the LLM copied curated answers, not how well it grounded responses in real source documents.
+
+Iteration 4 re-establishes valid evaluation: the index contains only real source documents, and the queries map to real document content. Faithfulness now measures genuine document grounding.
+
+`generate_curated_ir_qa()` is preserved in `src/data_collector.py` but its output is no longer passed to `chunk_records()` or `embed_chunks()` in nb02.
+
+### New evaluation queries (Iteration 4)
+
+| # | Query | Source document |
 |---|---|---|
-| 1 | Rephrase Q5: "Describe the lessons learned process..." | Answer becomes declarative → RAGAS scores correctly |
-| 2 | Replace Q8: NIST containment strategies question | Better corpus alignment; avoids 0.000 artifact |
-| 3 | Replace Q10: Recovery phase verification question | Better corpus coverage; avoids MITRE File-Deletion retrieval |
-| 4 | Change curated QA format to answer-only text (remove Q: prefix) | Plain text rated higher by LLM context judge |
+| Q01 | NIST SP 800-61r2 incident response lifecycle phases | NIST SP 800-61r2 |
+| Q02 | CISA containment steps within first hour of ransomware | CISA advisories |
+| Q03 | CISA network segmentation to prevent ransomware spread | CISA advisories |
+| Q04 | MITRE ATT&CK credential dumping techniques and detection | MITRE ATT&CK |
+| Q05 | NIST SP 800-61r2 preparation activities before an incident | NIST SP 800-61r2 |
+| Q06 | NIST SP 800-61r2 eradication and restoration after containment | NIST SP 800-61r2 |
+| Q07 | Indicators of compromise for business email compromise | CISA advisories |
+| Q08 | MITRE ATT&CK Windows registry persistence techniques | MITRE ATT&CK |
+| Q09 | NIST SP 800-61r2 communication and escalation during detection | NIST SP 800-61r2 |
+| Q10 | NIST SP 800-61r2 post-incident activities | NIST SP 800-61r2 |
+
+User will re-run nb02, nb03, nb04 manually to obtain Iteration 4 results.
