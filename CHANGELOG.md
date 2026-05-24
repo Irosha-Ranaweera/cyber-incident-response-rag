@@ -172,4 +172,31 @@ Iteration 4 re-establishes valid evaluation: the index contains only real source
 | Q09 | NIST SP 800-61r2 communication and escalation during detection | NIST SP 800-61r2 |
 | Q10 | NIST SP 800-61r2 post-incident activities | NIST SP 800-61r2 |
 
-User will re-run nb02, nb03, nb04 manually to obtain Iteration 4 results.
+### Results after Iteration 4
+
+| Metric | Score | Target | Status | vs Iter 3 |
+|---|---|---|---|---|
+| **Faithfulness** | **0.7809** | ≥ 0.55 | **✓ TARGET MET** | +0.101 |
+| Answer Relevancy | 0.5978 | ≥ 0.78 | ✗ -0.18 | -0.033 |
+| Context Relevancy | 0.4643 | ≥ 0.78 | ✗ -0.32 | -0.164 |
+| Baseline Ans Relevancy | 0.8529 | — | — | — |
+
+**Per-query (Iteration 4):**
+
+| Q | Faith | Ans Rel | Ctx Rel | Query topic |
+|---|---|---|---|---|
+| Q1 | 0.923 | 0.967 | 0.418 | NIST IR lifecycle phases |
+| Q2 | 1.000 | 0.993 | 0.679 | CISA ransomware first-hour containment |
+| Q3 | 1.000 | 0.702 | 0.703 | CISA network segmentation |
+| Q4 | 0.857 | 0.318 | 0.542 | MITRE credential dumping |
+| Q5 | 0.667 | 0.000 | 0.579 | NIST preparation activities |
+| Q6 | 1.000 | 0.956 | 0.410 | NIST eradication and restoration |
+| Q7 | 0.403 | 0.992 | 0.451 | BEC indicators of compromise |
+| Q8 | 0.293 | 0.203 | 0.529 | MITRE Windows registry persistence |
+| Q9 | 0.667 | 0.000 | 0.000 | NIST communication and escalation |
+| Q10 | 1.000 | 0.846 | 0.333 | NIST post-incident activities |
+
+**Notes:**
+- Faithfulness improvement is genuine — grounded in real NIST/CISA/MITRE documents, not curated QA
+- Q5 and Q9 answer relevancy = 0.000: RAGAS LLM failed to generate reverse questions (timeout or empty output)
+- Context relevancy dropped overall — 800-char real document chunks are less topically focused than synthetic QA records were
