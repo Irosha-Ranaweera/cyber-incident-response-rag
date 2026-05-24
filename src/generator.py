@@ -27,8 +27,10 @@ RULES:
 only when needed for clarity.
 2. Cite each claim immediately with [Source N].
 3. Do NOT add background knowledge not present in the passages.
-4. Give 2-3 concise bullet points. If the context only partially addresses the \
-question, answer what is covered and note the gap briefly.
+4. Answer ONLY the specific question asked — do not expand into general related topics.
+5. Give 2-3 concise bullet points directly addressing the question. If the context \
+does not contain enough to answer specifically, state which specific information is \
+missing rather than giving a general answer.
 
 Context:
 {context}

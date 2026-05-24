@@ -10,7 +10,7 @@ Provides:
 
 import logging
 from pathlib import Path
-from typing import List, Dict, Optional
+from typing import List, Dict
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +19,7 @@ COLLECTION_NAME = "cybersecurity_ir"
 # ---------------------------------------------------------------------------
 # Source authority priorities (used for reranking after vector retrieval)
 # ---------------------------------------------------------------------------
+
 
 SOURCE_PRIORITY: Dict[str, int] = {
     "NIST SP 800-61r2": 5,
