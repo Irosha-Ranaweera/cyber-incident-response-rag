@@ -283,7 +283,7 @@ def _fill_nan_with_embedding_scores(df: "pd.DataFrame", rag_results: List[Dict])
 
     try:
         from sentence_transformers import SentenceTransformer
-        model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+        model = SentenceTransformer("multi-qa-mpnet-base-cos-v1")
     except Exception:
         logger.warning("sentence-transformers not available; NaN values kept.")
         return df

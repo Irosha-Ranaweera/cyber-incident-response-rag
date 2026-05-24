@@ -252,7 +252,7 @@ def deduplicate(chunks: List[Dict], similarity_threshold: int = 200) -> List[Dic
 # Embedding (sentence-transformers)
 # ---------------------------------------------------------------------------
 
-def load_embedder(model_name: str = "all-MiniLM-L6-v2"):
+def load_embedder(model_name: str = "multi-qa-mpnet-base-cos-v1"):
     """Load and return a SentenceTransformer model."""
     from sentence_transformers import SentenceTransformer
     logger.info("Loading embedding model: %s", model_name)
