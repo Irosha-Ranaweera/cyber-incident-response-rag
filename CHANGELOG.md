@@ -304,31 +304,43 @@ Re-ran NB04 on the same index and queries. Different RAGAS scores due to LLM non
 
 ---
 
-## llama3.2:3b Comparison Branch — Pending
+## llama3.2:3b Comparison — Completed
 
 ### Purpose
 
-This branch (`experiment/llama3.2-3b`) was created to evaluate whether the smaller `llama3.2:3b` model produces competitive metrics compared to `llama3.1:8b`, while being faster and less resource-intensive.
+This branch (`experiment/llama3.2-3b`) evaluates whether the smaller `llama3.2:3b` model produces competitive metrics compared to `llama3.1:8b`, while being faster and less resource-intensive. Same embedding model (`multi-qa-mpnet-base-cos-v1`), same queries and index as Iteration 5.
 
-### Status
+### Results
 
-The generator (`notebooks/03_rag_pipeline.ipynb` Cell 6) and RAGAS judge (`notebooks/04_evaluation_ragas.ipynb` Cell 9) are both configured for `llama3.2:3b`. However, the notebooks have **not yet been re-run** on this branch. The `results/evaluation_results.json` on this branch is stale — it contains Iteration 5 results generated with `llama3.1:8b` (`llm_model: llama3.1:8b` in the metadata).
+| Metric | Score | Target | Status | vs Iter 5 (llama3.1:8b) |
+|---|---|---|---|---|
+| **Faithfulness** | **0.5023** | ≥ 0.55 | ✗ -0.05 | -0.154 |
+| Answer Relevancy | 0.6398* | ≥ 0.78 | ✗ -0.14 | +0.078 |
+| Context Relevancy | 0.6374 | ≥ 0.78 | ✗ -0.14 | -0.028 |
+| Baseline Ans Relevancy | 0.6662 | — | — | -0.074 |
 
-To generate actual `llama3.2:3b` results, run:
+\* Answer relevancy mean is based on **Q10 only** — RAGAS LLM judge timed out on Q1–Q9 with `llama3.2:3b`. The 0.6398 figure is unreliable as a population mean.
 
-```bash
-ollama pull llama3.2:3b
-rm -rf data/chroma_db
-# Then execute: NB02 → NB03 → NB04
-```
+**Per-query:**
 
-### Current results (stale — llama3.1:8b run, not llama3.2:3b)
+| Q | Faith | Ans Rel | Ctx Rel | Note |
+|---|---|---|---|---|
+| Q1 | 0.857 | NaN | 0.523 | Spear-phishing — RAGAS timeout on ans_rel |
+| Q2 | 0.385 | NaN | 0.736 | Ransomware first response — RAGAS timeout |
+| Q3 | 0.484 | NaN | 0.556 | PII breach containment — RAGAS timeout |
+| Q4 | 0.573 | NaN | 0.722 | Small org IR plan — RAGAS timeout |
+| Q5 | 0.463 | NaN | 0.643 | Post-incident review — RAGAS timeout |
+| Q6 | 0.425 | NaN | 0.641 | Stakeholder notification — RAGAS timeout |
+| Q7 | 0.524 | NaN | 0.613 | Vulnerability prioritisation — RAGAS timeout |
+| Q8 | 0.201 | NaN | 0.617 | Evidence preservation — lowest faithfulness |
+| Q9 | 0.396 | NaN | 0.640 | Safe recovery — RAGAS timeout |
+| Q10 | 0.714 | 0.640 | 0.684 | IR metrics — only fully scored query |
 
-| Metric | Score | Note |
-|---|---|---|
-| Faithfulness | 0.6567 | From llama3.1:8b Iteration 5 run |
-| Answer Relevancy | 0.5620 | From llama3.1:8b Iteration 5 run |
-| Context Relevancy | 0.6651 | From llama3.1:8b Iteration 5 run |
+**Key findings:**
+- `llama3.2:3b` is too slow as a RAGAS LLM judge — timed out on 9/10 answer relevancy evaluations at 300 s per call
+- Faithfulness (0.5023) fell below the 0.55 target — the smaller model generates answers with more content not grounded in retrieved chunks
+- Context relevancy (0.6374) is comparable to `llama3.1:8b` — retrieval quality is unaffected by the generator model
+- `llama3.1:8b` remains the better choice: higher faithfulness (0.6296 in iter6-final) and a reliable RAGAS judge
 
 ---
 
