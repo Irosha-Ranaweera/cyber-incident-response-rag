@@ -19,31 +19,25 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 RAG_PROMPT_TEMPLATE = """\
-You are a cybersecurity incident response expert. You MUST answer using ONLY the \
-numbered context passages provided below. Every claim must be directly traceable \
-to a specific passage.
+You are a cybersecurity incident response expert. Answer the question using ONLY \
+the numbered context passages below.
 
-ABSOLUTE RULES:
-1. Use ONLY text from the context passages. Do NOT use external knowledge.
-2. If a fact is not stated in any passage, write exactly: \
-"Not covered in the provided context."
-3. Do NOT infer, extrapolate, or add details beyond what is explicitly written.
-4. Place [Source N] immediately after every claim — never at the end of a guideline.
-5. If two passages contradict each other, cite both and note the difference.
+RULES:
+1. Base every statement on the context passages. Prefer exact wording; paraphrase \
+only when needed for clarity.
+2. Cite each claim immediately with [Source N].
+3. Do NOT add background knowledge not present in the passages.
+4. Answer ONLY the specific question asked — do not expand into general related topics.
+5. Give 2-3 concise bullet points directly addressing the question. If the context \
+does not contain enough to answer specifically, state which specific information is \
+missing rather than giving a general answer.
 
 Context:
 {context}
 
 Question: {question}
 
-Provide ONLY the guidelines that are directly supported by the context above. \
-Give at most 3 guidelines; give fewer if the context supports fewer. \
-Each guideline must:
-- Be drawn word-for-word or paraphrased strictly from the passages above.
-- Include [Source N] citation immediately after each fact.
-- Contain NO claims absent from the context — do not add background knowledge.
-
-Guidelines:"""
+Answer (grounded in context, with [Source N] citations):"""
 
 BASELINE_PROMPT_TEMPLATE = """\
 You are a cybersecurity expert helping practitioners with incident response.
@@ -81,7 +75,7 @@ class OllamaGenerator:
 
     def __init__(
         self,
-        model: str = "llama3.2:3b",
+        model: str = "llama3.1:8b",
         temperature: float = 0.0,
         max_tokens: int = 512,
     ):
@@ -150,7 +144,7 @@ class OllamaGenerator:
 # LangChain-compatible Ollama wrapper (for RAGAS integration)
 # ---------------------------------------------------------------------------
 
-def get_langchain_ollama(model: str = "llama3.2:3b"):
+def get_langchain_ollama(model: str = "llama3.1:8b"):
     """
     Return a LangChain LLM object backed by local Ollama.
     Used by RAGAS for LLM-as-judge evaluation.

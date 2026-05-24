@@ -30,6 +30,13 @@ _HEADER_FOOTER = re.compile(
     r"computer security|information technology laboratory|"
     r"national institute of standards and technology)"
 )
+_MD_LINK = re.compile(r"\[([^\]]+)\]\([^)]+\)")   # [text](url) → text
+_MD_IMAGE = re.compile(r"!\[[^\]]*\]\([^)]+\)")    # ![alt](url) → ""
+_MD_HEADER = re.compile(r"(?m)^#{1,6}\s+")         # ## Heading → ""
+_MD_BOLD_ITALIC = re.compile(r"\*{1,3}([^*]+)\*{1,3}")  # **text** → text
+_MD_CODE_BLOCK = re.compile(r"```[\s\S]*?```")      # fenced code blocks → ""
+_MD_INLINE_CODE = re.compile(r"`([^`]+)`")          # `code` → code
+_MD_HR = re.compile(r"(?m)^[-*_]{3,}\s*$")         # --- / *** → ""
 
 
 def clean_text(text: str) -> str:
@@ -45,6 +52,21 @@ def clean_text(text: str) -> str:
     return text
 
 
+def strip_markdown(text: str) -> str:
+    """Remove Markdown formatting, keeping plain prose. Used for MITRE ATT&CK chunks."""
+    if not text:
+        return ""
+    text = _MD_IMAGE.sub("", text)
+    text = _MD_LINK.sub(r"\1", text)        # keep link text, drop URL
+    text = _MD_CODE_BLOCK.sub("", text)
+    text = _MD_INLINE_CODE.sub(r"\1", text)
+    text = _MD_HEADER.sub("", text)
+    text = _MD_BOLD_ITALIC.sub(r"\1", text)
+    text = _MD_HR.sub("", text)
+    text = _WHITESPACE.sub(" ", text).strip()
+    return text
+
+
 def clean_record(record: Dict) -> Dict:
     """Apply clean_text to the 'text' field of a record."""
     return {**record, "text": clean_text(record.get("text", ""))}
@@ -56,8 +78,8 @@ def clean_record(record: Dict) -> Dict:
 
 def chunk_text(
     text: str,
-    chunk_size: int = 2000,
-    chunk_overlap: int = 400,
+    chunk_size: int = 800,
+    chunk_overlap: int = 100,
 ) -> List[str]:
     """
     RecursiveCharacterTextSplitter-style chunking.
@@ -123,8 +145,8 @@ def _recursive_split(
 
 def chunk_records(
     records: List[Dict],
-    chunk_size: int = 512,
-    chunk_overlap: int = 50,
+    chunk_size: int = 800,
+    chunk_overlap: int = 100,
 ) -> List[Dict]:
     """Split each record's text into chunks, preserving metadata."""
     chunked: List[Dict] = []
@@ -132,6 +154,8 @@ def chunk_records(
         text = record.get("text", "").strip()
         if not text:
             continue
+        if record.get("source", "") == "MITRE ATT&CK":
+            text = strip_markdown(text)
         chunks = chunk_text(text, chunk_size, chunk_overlap)
         for idx, chunk in enumerate(chunks):
             if len(chunk.strip()) < 30:
@@ -228,7 +252,7 @@ def deduplicate(chunks: List[Dict], similarity_threshold: int = 200) -> List[Dic
 # Embedding (sentence-transformers)
 # ---------------------------------------------------------------------------
 
-def load_embedder(model_name: str = "all-MiniLM-L6-v2"):
+def load_embedder(model_name: str = "multi-qa-mpnet-base-cos-v1"):
     """Load and return a SentenceTransformer model."""
     from sentence_transformers import SentenceTransformer
     logger.info("Loading embedding model: %s", model_name)

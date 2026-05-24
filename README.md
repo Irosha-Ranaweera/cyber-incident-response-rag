@@ -25,14 +25,14 @@ Start the Ollama service:
 ollama serve
 ```
 
-Pull the Mistral model (do this once — ~4.1 GB download):
+Pull the llama3.1:8b model (do this once — ~4.7 GB download):
 ```bash
-ollama pull mistral
+ollama pull llama3.1:8b
 ```
 
 Verify it works:
 ```bash
-ollama run mistral "Hello, are you working?"
+ollama run llama3.1:8b "Hello, are you working?"
 ```
 
 ### 2. Set Up Python Environment
@@ -122,7 +122,7 @@ RAG design/
 | Problem | Fix |
 |---------|-----|
 | `Connection refused` on Ollama calls | Run `ollama serve` in a terminal |
-| `Model not found: mistral` | Run `ollama pull mistral` |
+| `Model not found: llama3.1:8b` | Run `ollama pull llama3.1:8b` |
 | CISA scraping returns 0 advisories | CISA may block scrapers; the notebook falls back to synthetic data |
 | ChromaDB import error | `pip install chromadb>=0.5.0` |
 | RAGAS API error | Check ragas version: `pip show ragas` — notebook handles v0.1 and v0.2 |
@@ -133,5 +133,5 @@ RAG design/
 
 - All data sources are publicly available and free to use for research
 - No API keys are required
-- The LLM (Mistral via Ollama) runs entirely locally — no data leaves your machine
-- RAGAS evaluation uses LLM-as-judge (Mistral) for fairness metrics
+- The LLM (llama3.1:8b via Ollama) runs entirely locally — no data leaves your machine
+- RAGAS evaluation uses LLM-as-judge (llama3.1:8b) for fairness metrics
