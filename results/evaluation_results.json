@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-05-24T13:20:26.441593",
+    "generated_at": "2026-05-24T14:16:20.925300",
     "ragas_version": "0.4.3",
     "llm_model": "llama3.1:8b",
     "embed_model": "all-mpnet-base-v2",
@@ -9,29 +9,29 @@
   },
   "rag_summary": {
     "faithfulness": {
-      "mean": 0.7809,
-      "std": 0.2636,
-      "min": 0.293,
+      "mean": 0.5957,
+      "std": 0.3032,
+      "min": 0.25,
       "max": 1.0
     },
     "answer_relevancy": {
-      "mean": 0.5978,
-      "std": 0.4214,
+      "mean": 0.5935,
+      "std": 0.4171,
       "min": 0.0,
       "max": 0.9929
     },
     "context_relevancy": {
-      "mean": 0.4643,
-      "std": 0.2012,
+      "mean": 0.5615,
+      "std": 0.2732,
       "min": 0.0,
-      "max": 0.7032
+      "max": 1.0
     }
   },
   "baseline_summary": {
     "answer_relevancy": {
-      "mean": 0.8529,
-      "std": 0.072,
-      "min": 0.7443,
+      "mean": 0.8388,
+      "std": 0.0855,
+      "min": 0.7053,
       "max": 0.9543
     }
   },
@@ -40,7 +40,7 @@
       "question": "What are the phases of the NIST SP 800-61r2 incident response lifecycle and what activities occur in each phase?",
       "retrieved_contexts": "['anization can mitigate the impact of the incident by containing it and ultimately recovering from it anization can mitigate the impact of the incident by containing it and ultimately recovering from it anization can mitigate the impact of the incident by containing it and ultimately recovering from it During this phase, activity often cycles back to detection and analysis\u2014for example, to see if additional hosts are infected by malware while eradicating a malware incident. After the incident is adequately handled, the organization issues a report that details the cause and cost of the incident and the steps the organization should take to prevent future incidents. This section describes the major phases of the incident response process\u2014preparation, detection and analysis, containment, eradication and recovery, and post-incident activity\u2014in detail. Figure 3-1 illustrates the incident response life cycle. Figure 3-1', 't additional tools might be needed to respond to this particular incident? (Sections 3.3.1, 3.3.4) 4 t additional tools might be needed to respond to this particular incident? (Sections 3.3.1, 3.3.4) 4 t additional tools might be needed to respond to this particular incident? (Sections 3.3.1, 3.3.4) 4 Which personnel would be involved in the containment, eradication, and/or recovery processes? (Sections 3.3.1, 3.3.4) 48 For additional information on exercises, see NIST SP 800-84, Guide to Test, Training, and Exercise Programs for IT Plans and Capabilities, which is available at http://csrc.nist.gov/publications/PubsSPs.html#800-84.', 'COMPUTER SECURITY INCIDENT HANDLING GUIDE 3. Handling an Incident The incident response process has several phases. The initial phase involves establishing and training an incident response team, and acquiring the necessary tools and resources. During preparation, the organization also attempts to limit the number of incidents that will occur by selecting and implementing a set of controls based on the results of risk assessments. However, residual risk will inevitably persist after controls are implemented. Detection of security breaches is thus necessary to alert the organization whenever incidents occur. In keeping with the severity of the incident, the organization can mitigate the impact of the incident by containing it and ultimately recovering from it']",
       "response": "Here are the phases of the NIST SP 800-61r2 incident response lifecycle and the activities that occur in each phase:\n\n* **Preparation**: The organization establishes and trains an incident response team, acquires necessary tools and resources, attempts to limit the number of incidents by selecting and implementing controls based on risk assessments [Source 3].\n* **Detection and Analysis**: The organization detects security breaches to alert them whenever incidents occur. Activity often cycles back to detection and analysis during containment and eradication phases [Source 1].\n* **Containment**: The organization can mitigate the impact of the incident by containing it, ultimately recovering from it [Source 1].\n* **Eradication and Recovery**: The organization eradicates malware incidents, recovers from the incident, and issues a report detailing the cause and cost of the incident and steps to prevent future incidents [Source 1].\n\nNote: The context does not fully address the \"post-incident activity\" phase mentioned in Source 1.",
-      "faithfulness": 0.923077,
+      "faithfulness": 0.5447,
       "answer_relevancy": 0.967384,
       "context_relevancy": 0.4179
     },
@@ -48,7 +48,7 @@
       "question": "What specific technical containment steps does CISA recommend within the first hour of a confirmed ransomware infection?",
       "retrieved_contexts": "['by a ransomware incident, CISA and FBI recommend the following actions: Isolate the infected system by a ransomware incident, CISA and FBI recommend the following actions: Isolate the infected system by a ransomware incident, CISA and FBI recommend the following actions: Isolate the infected system Remove the infected system from all networks, and disable the computer\u2019s wireless, Bluetooth, and any other potential networking capabilities. Ensure all shared and networked drives are disconnected, whether wired or wireless. Turn off other computers and devices. Power-off and segregate (i.e., remove from the network) the infected computer(s). Power-off and segregate any other computers or devices that shared a network with the infected computer(s) that have not been fully encrypted by ransomware. If possible, collect and secure all infected and potentially infected computers and devices in a central location, making sure to clearly label any computers that have been encrypted', 'ransomware incident, FBI, CISA, and HHS recommend the following actions. Isolate the infected system ransomware incident, FBI, CISA, and HHS recommend the following actions. Isolate the infected system ransomware incident, FBI, CISA, and HHS recommend the following actions. Isolate the infected system Remove the infected system from all networks, and disable the computer\u2019s wireless, Bluetooth, and any other potential networking capabilities. Ensure all shared and networked drives are disconnected. Turn off other computers and devices. Power-off and segregate (i.e., remove from the network) the infected computer(s). Power-off and segregate any other computers or devices that share a network with the infected computer(s) that have not been fully encrypted by ransomware. If possible, collect and secure all infected and potentially infected computers and devices in a central location, making sure to clearly label any computers that have been encrypted', 's response and notification procedures. Ensure the notification procedures adhere to applicable laws s response and notification procedures. Ensure the notification procedures adhere to applicable laws s response and notification procedures. Ensure the notification procedures adhere to applicable laws See the CISA-Multi-State Information Sharing and Analysis Center (MS-ISAC) Joint Ransomware Guide and CISA Fact Sheet Protecting Sensitive and Personal Information from Ransomware-Caused Data Breaches for information on creating a ransomware response checklist and planning and responding to ransomware-caused data breaches. Install updates for operating systems, software, and firmware as soon as they are released [ CPG 5.1 ]. Timely patching is one of the most efficient and cost-effective steps an organization can take to minimize its exposure to cybersecurity threats. Regularly check for software updates and end-of-life notifications and prioritize patching known exploited vulnerabilities. Consider leveraging a centralized patch management system to automate and expedite the process']",
       "response": "Based on the provided context passages, here are the specific technical containment steps recommended by CISA within the first hour of a confirmed ransomware infection:\n\n* Isolate the infected system by removing it from all networks. ([Source 1], [Source 2])\n* Remove the infected system from all networks, and disable the computer's wireless, Bluetooth, and any other potential networking capabilities. ([Source 1], [Source 2])\n* Power-off and segregate (i.e., remove from the network) the infected computer(s). ([Source 1], [Source 2])\n\nNote that these steps are identical in both context passages, indicating a consistent recommendation across multiple advisories.",
-      "faithfulness": 1.0,
+      "faithfulness": 0.3554,
       "answer_relevancy": 0.99293,
       "context_relevancy": 0.6788
     },
@@ -64,7 +64,7 @@
       "question": "What MITRE ATT&CK techniques are associated with credential dumping and how can defenders detect them?",
       "retrieved_contexts": "['Technique: Input Capture Description: Adversaries may use methods of capturing user input to obtain credentials or collect information. During normal system usage, users often provide credentials to various different locations, such as login pages/portals or system dialog boxes. Input capture mechanisms may be transparent to the user (e.g. [Credential API Hooking](https://attack.mitre.org/techniques/T1056/004)) or rely on deceiving the user into providing input into what they believe to be a genuine service (e.g. [Web Portal Capture](https://attack.mitre.org/techniques/T1056/003)).', 'Technique: Password Cracking Description: Adversaries may use password cracking to attempt to recover usable credentials, such as plaintext passwords, when credential material such as password hashes are obtained. [OS Credential Dumping](https://attack.mitre.org/techniques/T1003) can be used to obtain password hashes, this may only get an adversary so far when [Pass the Hash](https://attack.mitre.org/techniques/T1550/002) is not an option', \"Technique: Credential Stuffing Description: Adversaries may use credentials obtained from breach dumps of unrelated accounts to gain access to target accounts through credential overlap. Occasionally, large numbers of username and password pairs are dumped online when a website or service is compromised and the user account credentials accessed. The information may be useful to an adversary attempting to compromise accounts by taking advantage of the tendency for users to use the same passwords across personal and business accounts. Credential stuffing is a risky option because it could cause numerous authentication failures and account lockouts, depending on the organization's login failure policies\"]",
       "response": "Based on the provided context passages, here are three concise bullet points:\n\n* **Credential Dumping**: The technique of obtaining password hashes is mentioned as a precursor to password cracking. This is achieved through [OS Credential Dumping](https://attack.mitre.org/techniques/T1003) ([Source 2]).\n* **Password Cracking**: Adversaries may use password cracking to recover usable credentials from obtained password hashes, but this may not be effective without the ability to pass the hash ([Source 2]).\n* **Credential Stuffing**: While not directly related to credential dumping, credential stuffing is a technique that uses breached account credentials to gain access to target accounts through overlap. Defenders can detect this by monitoring for numerous authentication failures and account lockouts ([Source 3]).\n\nNote: The context passages do not explicitly mention techniques associated with detecting credential dumping or password cracking.",
-      "faithfulness": 0.857143,
+      "faithfulness": 0.4442,
       "answer_relevancy": 0.318165,
       "context_relevancy": 0.5423
     },
@@ -72,7 +72,7 @@
       "question": "What are the key preparation activities an organisation should complete before a security incident occurs, according to NIST SP 800-61r2?",
       "retrieved_contexts": "[\"that needs to get done in terms of how many people should be working on the incident and their tasks that needs to get done in terms of how many people should be working on the incident and their tasks that needs to get done in terms of how many people should be working on the incident and their tasks See the incident response planning article for a checklist of activities you should consider including in your incident response plan. Once your incident response plan is in place, test it regularly for the most serious types of cyberattacks to ensure that your organization can respond quickly and efficiently. Although each organization's incident response process may be different based on organizational structure and capabilities and historical experience, consider the set of recommendations and best practices in this article for responding to security incidents. Keep calm Incidents are extremely disruptive and can become emotionally charged. Stay calm and focus on prioritizing your efforts on the most impactful actions first\", 'nal stress. Plan for 50% of your staff operating at 50% of normal capacity due to situational stress nal stress. Plan for 50% of your staff operating at 50% of normal capacity due to situational stress nal stress. Plan for 50% of your staff operating at 50% of normal capacity due to situational stress A key expectation to manage with stakeholders is that you may never be able to identify the initial attack because the data required for identification has been deleted before the investigation starts, such as an attacker covering their tracks by log rolling. For security operations (SecOps) aspects of incident response, here are some goals to consider: Staying focused Confirm you keep the focus on business-critical data, customer impact, and getting ready for remediation. Confirm you keep the focus on business-critical data, customer impact, and getting ready for remediation. Providing coordination and role clarity Establish distinct roles for operations in support of the crisis team and confirm that technical, legal, and communications teams are keeping each other informed', 'een threat hunting, intelligence, and incident management teams (if present) to actually reduce risk een threat hunting, intelligence, and incident management teams (if present) to actually reduce risk een threat hunting, intelligence, and incident management teams (if present) to actually reduce risk For more information, see SecOps metrics . For more information on security operations roles and responsibilities, see Cloud SOC functions. The first step is to have an incident response plan in place that encompasses both internal and external processes for responding to cybersecurity incidents. The plan should detail how your organization should: Address attacks that vary with the business risk and impact of the incident, which can vary from an isolated web site that is no longer available to the compromise of administrator-level credentials. Define the purpose of the response, such as a return to service or to handle legal or public relations aspects of the attack. Prioritize the work that needs to get done in terms of how many people should be working on the incident and their tasks']",
       "response": "Unfortunately, I must inform you that there is no mention of NIST SP 800-61r2 in the provided context passages. The sources are all from Microsoft Security \u2014 Incident Response Overview.\n\nHowever, based on the provided context, here are some key preparation activities an organization should complete before a security incident occurs:\n\n* Develop and test an incident response plan that includes both internal and external processes for responding to cybersecurity incidents [Source 3]\n* Identify business-critical data, customer impact, and remediation goals to stay focused during an incident [Source 2]\n* Establish distinct roles for operations in support of the crisis team and confirm that technical, legal, and communications teams are keeping each other informed [Source 2]\n\nNote: The context passages do not provide a comprehensive list of preparation activities.",
-      "faithfulness": 0.666667,
+      "faithfulness": 0.25,
       "answer_relevancy": 0.0,
       "context_relevancy": 0.5787
     },
@@ -89,7 +89,7 @@
       "retrieved_contexts": "['COMPUTER SECURITY INCIDENT HANDLING GUIDE \\uf03c An application logs multiple failed login attempts from an unfamiliar remote system. \\uf03c An email administrator sees a large number of bounced emails with suspicious content. \\uf03c A network administrator notices an unusual deviation from typical network traffic flows. 3.2.3 Sources of Precursors and Indicators Precursors and indicators are identified using many different sources, with the most common being computer security software alerts, logs, publicly available information, and people. Table 3-2 lists common sources of precursors and indicators for each category. Table 3-1', 'bled the Process Creation Events option. Ideally, you should also enable command-line Tracing Events bled the Process Creation Events option. Ideally, you should also enable command-line Tracing Events bled the Process Creation Events option. Ideally, you should also enable command-line Tracing Events On Windows clients, which have the above-mentioned Audit Events enabled before the investigation, you can check Audit Event 4688 and determine the time when the email was delivered to the user: The tasks here are similar to the previous investigation step: Did the user select links in the email? The tasks here are similar to the previous investigation step: Did the user select links in the email? Was the destination IP / URL touched or opened? The tasks here are similar to the previous investigation step: Did the user select links in the email? The tasks here are similar to the previous investigation step: Did the user select links in the email? Check the various sign-ins that happened with the account', \"nd look to correlate to other possible accounts and services as well as other malicious IP addresses nd look to correlate to other possible accounts and services as well as other malicious IP addresses nd look to correlate to other possible accounts and services as well as other malicious IP addresses Check accounts of anyone working in the same office/delegated access - password hygiene (make sure they aren't using the same password as the compromised account) Check the References section for guidance on how to enable the following features: Block IP address of attacker (keep an eye out for changes to another IP address) Changed user's password of suspected compromise Enabled Azure Identity Protection (sign in and user risk policies) Deploy Microsoft Entra Connect Health for ADFS (if not already) Tag bad IP address in Defender for Cloud Apps, SIEM, ADFS, and Microsoft Entra ID Check for other forms of mailbox persistence such as forwarding rules or other delegations added Configure alerting - Identity Protection, ADFS Health Connect, SIEM, and Defender for Cloud Apps Lessons learned\"]",
       "response": "Based on the provided context passages, here are some indicators of compromise that incident handlers should look for when investigating a potential business email compromise:\n\n* Bounced emails with suspicious content ([Source 1: NIST SP 800-61r2 \u2014 page_37])\n* Unusual deviation from typical network traffic flows ([Source 1: NIST SP 800-61r2 \u2014 page_37])\n* Audit Event 4688, which indicates the time when an email was delivered to a user's account ([Source 2: Microsoft Security \u2014 Phishing Incident Response])\n* Sign-in events with the compromised account ([Source 2: Microsoft Security \u2014 Phishing Incident Response])\n\nNote that the context passages do not specifically address business email compromise (BEC) indicators, but rather provide general guidance on incident handling and investigation. The BEC-specific information is limited to the context of phishing incidents in [Source 2].",
       "faithfulness": 0.4026,
-      "answer_relevancy": 0.99227,
+      "answer_relevancy": 0.949113,
       "context_relevancy": 0.4508
     },
     {
@@ -98,7 +98,7 @@
       "response": "Here are the relevant findings:\n\n* Adversaries may change a service's binPath/ImagePath to point to a different executable under their control by exploiting weak permissions for users and groups on Registry keys. This allows them to establish persistence and/or privilege escalation. [Source 1]\n* Hijacking SIP or trust provider components can also enable persistent code execution, as these malicious components may be invoked by any application that performs code signing or signature validation. [Source 2]\n* Adversaries may modify the Registry to hide keys, such as prepending key names with a null character, which will cause an error and/or be ignored when read via Reg or other utilities using the Win32 API. This can be used to conceal payloads/commands used to maintain persistence. [Source 3]\n\nDetection methods are not explicitly mentioned in these context passages, but mitigations for preventing such attacks include:\n\n* Restricting registry permissions by configuring access control settings for sensitive registry keys and hives. [Source 3]\n* Implementing application control, script blocking, and other execution prevention mechanisms to prevent the execution of unauthorized or malicious code on systems. [Source 2]",
       "faithfulness": 0.293,
       "answer_relevancy": 0.202638,
-      "context_relevancy": 0.5287
+      "context_relevancy": 1.0
     },
     {
       "question": "What communication and escalation steps does NIST SP 800-61r2 recommend during the detection and analysis phase?",
@@ -114,7 +114,7 @@
       "response": "Based on the provided context passages, here are three concise bullet points of post-incident activities recommended by NIST SP 800-61r2:\n\n* Documenting guidelines for interactions with other organizations regarding incidents [Source 1]\n* Creating a final report that details the incident handling process and provides an executive summary of what happened and how a formal incident response capability would have helped to handle the situation, mitigate the risk, and limit the damage more quickly [Source 2]\n\nNote: The context passages do not fully address post-incident activities beyond these two points.",
       "faithfulness": 1.0,
       "answer_relevancy": 0.846264,
-      "context_relevancy": 0.333333
+      "context_relevancy": 0.833333
     }
   ],
   "baseline_per_query": [
@@ -128,7 +128,7 @@
       "question": "What specific technical containment steps does CISA recommend within the first hour of a confirmed ransomware infection?",
       "retrieved_contexts": "['']",
       "response": "Based on CISA's guidance, here are three concise and actionable technical containment steps to take within the first hour of a confirmed ransomware infection:\n\n1. **Disconnect affected systems from the network**: Immediately disconnect the infected system(s) from the network to prevent further lateral movement and spread of the malware.\n2. **Disable or power off affected devices**: Disable or power off any affected devices, including servers, workstations, and network equipment, to prevent further damage and contain the outbreak.\n3. **Implement a temporary network segmentation**: Implement a temporary network segmentation using firewalls, VLANs, or other isolation methods to separate the infected systems from the rest of the network, preventing potential communication with command and control (C2) servers.\n\nThese steps will help contain the spread of the ransomware and prevent further damage within the first critical hour.",
-      "answer_relevancy": 0.888748
+      "answer_relevancy": 0.892657
     },
     {
       "question": "What network segmentation measures does CISA recommend to prevent ransomware from spreading across an enterprise network?",
@@ -140,13 +140,13 @@
       "question": "What MITRE ATT&CK techniques are associated with credential dumping and how can defenders detect them?",
       "retrieved_contexts": "['']",
       "response": "Credential dumping is a critical threat action that can lead to unauthorized access. Here are 3 concise, actionable guidelines on detecting MITRE ATT&CK techniques associated with credential dumping:\n\n**1. Monitor for suspicious login activity:**\n\t* Detect T1550.003 (Abuse of Service) and T1550.004 (Impersonation) techniques by monitoring login attempts from unusual locations or with unfamiliar credentials.\n\t* Set up alerts for multiple failed login attempts in a short period.\n\n**2. Watch for lateral movement indicators:**\n\t* Identify T1210 (Exploitation of Remote Services) and T1208 (Data Encrypted) techniques by detecting suspicious network activity, such as:\n\t\t+ Unusual connections to remote services or ports.\n\t\t+ Data being encrypted or decrypted on the system.\n\n**3. Analyze system and process behavior:**\n\t* Detect T1550.002 (Abuse of Elevation Control Mechanism) and T1210 techniques by monitoring for suspicious system calls, such as:\n\t\t+ Use of built-in Windows tools like `runas` or `psexec`.\n\t\t+ Creation of new processes with elevated privileges.\n\nBy implementing these guidelines, defenders can detect and respond to credential dumping attempts in a timely manner.",
-      "answer_relevancy": 0.835503
+      "answer_relevancy": 0.705331
     },
     {
       "question": "What are the key preparation activities an organisation should complete before a security incident occurs, according to NIST SP 800-61r2?",
       "retrieved_contexts": "['']",
       "response": "According to NIST SP 800-61r2, here are three key preparation activities an organization should complete before a security incident occurs:\n\n1. **Develop and Maintain Incident Response Plan**: Establish a comprehensive incident response plan that outlines roles, responsibilities, procedures, and communication protocols for responding to incidents.\n2. **Identify and Document Assets and Data**: Conduct an asset inventory and identify critical data assets, including sensitive information, intellectual property, and business processes that could be impacted by an incident.\n3. **Establish Incident Response Team (IRT) and Roles**: Assemble a dedicated IRT with clear roles and responsibilities for responding to incidents, including a coordinator, technical responders, communication specialists, and management representatives.\n\nBy completing these preparation activities, organizations can ensure they are better equipped to respond quickly and effectively in the event of a security incident.",
-      "answer_relevancy": 0.87142
+      "answer_relevancy": 0.870126
     },
     {
       "question": "What does NIST SP 800-61r2 recommend for eradicating malware and restoring systems after containment?",
@@ -158,13 +158,13 @@
       "question": "What indicators of compromise should incident handlers look for when investigating a potential business email compromise?",
       "retrieved_contexts": "['']",
       "response": "When investigating a potential Business Email Compromise (BEC), here are three key indicators of compromise to look for:\n\n1. **Unusual sender behavior**: Look for senders who:\n\t* Are not familiar with the recipient's communication style or tone.\n\t* Use generic greetings or salutations, such as \"Dear Sir/Madam\".\n\t* Send emails outside of regular business hours or on weekends.\n2. **Suspicious email content and attachments**: Investigate emails that contain:\n\t* Urgent or threatening language, such as \"Your account will be suspended if you don't respond immediately\".\n\t* Unusual or unfamiliar file types, such as .exe, .zip, or .rar files.\n\t* Links to unfamiliar websites or domains, especially those with typos or misspellings.\n3. **Financial transactions and anomalies**: Monitor for:\n\t* Unusual or large wire transfers, especially those initiated by employees who are not typically involved in financial transactions.\n\t* Changes to payment methods or bank account information.\n\t* Suspicious activity on the company's online banking platform.\n\nThese indicators can help incident handlers identify potential BEC attacks and take swift action to contain and remediate the situation.",
-      "answer_relevancy": 0.882372
+      "answer_relevancy": 0.868389
     },
     {
       "question": "What MITRE ATT&CK persistence techniques involve Windows registry modifications and how are they detected?",
       "retrieved_contexts": "['']",
       "response": "Here are 3 concise, actionable guidelines on detecting Windows registry modifications related to MITRE ATT&CK persistence techniques:\n\n**Guideline 1: Monitor Registry Key Modifications**\nMonitor for changes to the following registry keys:\n\t* `HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run`\n\t* `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`\n\t* `HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunOnce`\n\nThese keys are commonly used by attackers to persist malware on a system.\n\n**Guideline 2: Look for Suspicious Registry Values**\nMonitor for suspicious registry values, such as:\n\t* Malware executables or scripts stored in the registry\n\t* Unusual or unknown software installed through the registry\n\t* Changes to existing registry values that indicate persistence\n\nUse tools like RegShot or Autoruns to monitor and detect changes to the registry.\n\n**Guideline 3: Implement Real-time Monitoring**\nImplement real-time monitoring of the Windows registry using tools like:\n\t* Sysinternals' Regmon (now part of Process Monitor)\n\t* Microsoft's Event Tracing for Windows (ETW) with the `Microsoft-Windows-Registry` provider\n\nThese tools can help detect and alert on suspicious registry modifications in real-time, allowing for swift incident response.",
-      "answer_relevancy": 0.921886
+      "answer_relevancy": 0.92247
     },
     {
       "question": "What communication and escalation steps does NIST SP 800-61r2 recommend during the detection and analysis phase?",
