@@ -118,7 +118,7 @@ def get_metrics_v2():
 # LLM configuration for RAGAS
 # ---------------------------------------------------------------------------
 
-def configure_ragas_llm(model: str = "llama3.1:8b", ragas_version: str = "v1"):
+def configure_ragas_llm(model: str = "llama3.2:3b", ragas_version: str = "v1"):
     """
     Configure RAGAS to use a local Ollama model as its LLM judge.
     Uses langchain-ollama (non-deprecated) for v2 path.
@@ -156,7 +156,7 @@ def configure_ragas_llm(model: str = "llama3.1:8b", ragas_version: str = "v1"):
 
 def run_ragas_evaluation(
     rag_results: List[Dict],
-    model: str = "llama3.1:8b",
+    model: str = "llama3.2:3b",
 ) -> "pd.DataFrame":
     """
     Run RAGAS evaluation on a list of RAG results.
