@@ -431,3 +431,32 @@ Re-ran NB03 and NB04 after fixing the remaining embedding model mismatch in NB04
 - Context relevancy declined (-0.068) due to Q9/Q10 no longer hitting 1.000 — confirms those were unstable high scores tied to specific chunk orderings rather than systematic performance
 - Answer relevancy slightly improved (+0.008), likely from the embed fix correcting a residual mismatch in the RAGAS answer-relevancy scoring path
 - Q4 faithfulness variance across runs (0.329 Run 1, 0.778 Run 2) and Q10 variance (1.000 Run 1, 0.289 Run 2) confirm single-run RAGAS faithfulness scores carry substantial uncertainty; true system capability lies in a range rather than a point estimate
+
+---
+
+## Iteration 8 — Model Comparison (llama3.2:3b)
+
+### Motivation
+
+After establishing a stable Iter 7 baseline with `llama3.1:8b`, this iteration swaps the generator and RAGAS judge to `llama3.2:3b` to measure the performance impact of a smaller model on the same pipeline, corpus, queries, and prompt rules. This mirrors the early Exp A / Exp B model-size comparison but applied to the fully optimised Iter 7 pipeline.
+
+### Changes made
+
+| # | Change | File(s) | Rationale |
+|---|---|---|---|
+| 1 | Generator LLM: `llama3.1:8b` → `llama3.2:3b` | `notebooks/03_rag_pipeline.ipynb` | Evaluate faithfulness and answer quality degradation from reduced model capacity |
+| 2 | RAGAS judge LLM: `llama3.1:8b` → `llama3.2:3b` | `notebooks/04_evaluation_ragas.ipynb`, `src/evaluator.py` | Consistent judge model; also tests whether smaller judge affects metric reliability |
+| 3 | Analysis notebook updated to reference `llama3.2:3b` | `notebooks/05_analysis_and_results.ipynb` | Metadata and display strings reflect the new model |
+
+### Expected outcome
+
+`llama3.2:3b` is a 3B-parameter model vs the 8B `llama3.1:8b`. Based on Exp B results (llama3.2:3b hit faithfulness 0.782 on the earlier pipeline), the smaller model may maintain faithfulness on well-covered topics but is expected to show weaker instruction-following on harder queries — particularly those requiring precise vocabulary mirroring (Iter 7 Rules 6–7) or compound-question decomposition.
+
+### Results after Iteration 8
+
+| Metric | Score | Target | Status | vs Iter 7 R2 |
+|---|---|---|---|---|
+| Faithfulness | 0.5776 | ≥ 0.55 | pending | — |
+| Answer Relevancy | 0.5987 | ≥ 0.78 | pending | — |
+| Context Relevancy | 0.6374 | ≥ 0.78 | pending | — |
+| Baseline Ans Relevancy | 0.7216 | — | — | — |
