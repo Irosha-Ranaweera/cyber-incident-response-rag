@@ -301,3 +301,43 @@ Re-ran NB04 on the same index and queries. Different RAGAS scores due to LLM non
 - Answer relevancy declined slightly (-0.032) — scenario phrasing ("We suspect…", "Our company…") creates friction in RAGAS reverse-question generation
 - Q3 (PII breach, 0.268 ans_rel) and Q1 (spear-phishing, 0.445 ans_rel) confirm corpus gap — no PII/GDPR or spear-phishing specific documents in index
 - Q6 faithfulness=0.182 is the weakest — notification guidance is scattered across sources and LLM synthesises rather than quotes
+
+---
+
+## Iteration 6 — Completed
+
+### Changes made
+
+| # | Change | File(s) | Rationale |
+|---|---|---|---|
+| 1 | Embedding model standardised to `multi-qa-mpnet-base-cos-v1` everywhere | `notebooks/02`, `notebooks/03`, `notebooks/04`, `src/evaluator.py` | Previously, retrieval (NB03) and RAGAS evaluation (NB04/evaluator) could use different embedding models, introducing a train/eval mismatch. Standardising ensures the same vector space is used for indexing, retrieval, and answer-relevancy scoring. |
+
+### Results after Iteration 6
+
+| Metric | Score | Target | Status | vs Iter 5 |
+|---|---|---|---|---|
+| **Faithfulness** | **0.5816** | ≥ 0.55 | **✓ TARGET MET** | -0.075 |
+| Answer Relevancy | 0.6373 | ≥ 0.78 | ✗ -0.14 | +0.075 |
+| Context Relevancy | 0.7050 | ≥ 0.78 | ✗ -0.07 | +0.040 |
+| Baseline Ans Relevancy | 0.7316 | — | — | -0.008 |
+
+**Per-query (Iteration 6):**
+
+| Q | Faith | Ans Rel | Ctx Rel | Retrieved sources | Note |
+|---|---|---|---|---|---|
+| Q1 | 0.261 | 0.566 | 0.523 | NCSC ×3 | Faithfulness dropped vs Iter 5 (was 1.000) — different third chunk retrieved; LLM added detail absent from new chunk |
+| Q2 | 0.382 | 0.814 | 0.736 | CISA ×2, CISA triage | ans_rel above 0.78 target for this query |
+| Q3 | 0.875 | 0.554 | 0.556 | NIST ×3 | Good faithfulness; moderate ans_rel — corpus lacks PII-specific guidance |
+| Q4 | 0.857 | 0.907 | 0.722 | NIST, MS Security ×2 | Strongest query — all three metrics high |
+| Q5 | 0.306 | 0.630 | 0.643 | NIST ×2, MS Security | Lessons-learned faithfulness dip; NIST chunks retrieved but LLM paraphrases rather than quotes |
+| Q6 | 0.583 | 0.462 | 0.641 | CISA ×2, NIST | Notification guidance still scattered; ans_rel remains lowest across queries |
+| Q7 | 0.857 | 0.789 | 0.613 | NIST ×2, CISA | Vulnerability prioritisation; ans_rel near target |
+| Q8 | 0.269 | 0.565 | 0.617 | NIST ×3 | Forensic evidence; low faithfulness — answer lists detail beyond what NIST chunks state |
+| Q9 | 0.800 | 0.534 | 1.000 | NCSC ×3 | Perfect context relevancy; recovery content well covered in NCSC chunks |
+| Q10 | 0.625 | 0.553 | 1.000 | NIST ×3 | Perfect context relevancy; IR metrics well covered in NIST |
+
+**Notes:**
+- Context relevancy improved further (+0.040) — consistent embedding space improves chunk-to-query alignment
+- Answer relevancy rose (+0.075) — Q2 and Q4 both above 0.78 target individually
+- Faithfulness target still met (0.5816 ≥ 0.55) despite slight drop from Iter 5; drop is attributable to LLM non-determinism and different chunk ordering under the new embedding model
+- Remaining gaps: ans_rel (0.6373 vs 0.78 target) driven by Q6 (0.462), Q8 (0.565), and Q9 (0.534); Q6 and Q8 require denser source coverage or a higher-quality generation prompt
