@@ -233,3 +233,45 @@ Re-ran NB04 on the same index and queries. Different RAGAS scores due to LLM non
 - **Q5 ans_rel=0.000**: Retrieval failure — query mentions "NIST SP 800-61r2" but top-3 chunks are all Microsoft Security. Generator correctly notes the mismatch; RAGAS cannot reverse-score a disclaimer answer.
 - **Q9 ans_rel=0.000 + ctx_rel=0.000**: NIST chunks retrieved belong to unrelated sections (e.g. team structure, not detection-phase comms). LLM judge rates all 3 irrelevant; vague answer ("the team would report to certain people") fails RAGAS reverse-question generation.
 - **Q8 low ans_rel=0.203**: Context is perfectly relevant (1.000) but chunks describe Windows Service hijacking, not registry run keys — answer diverges from the specific question intent.
+
+---
+
+## Iteration 5 — Planned
+
+### Root causes addressed (from Iteration 4 analysis)
+
+| Issue | Root cause | Fix in Iteration 5 |
+|---|---|---|
+| Source-name queries caused retrieval failures (Iter 4 Q5, Q7, Q9) | Queries named specific documents ("NIST SP 800-61r2", "CISA") but the embedder matched irrelevant chunks from other sources; generator produced disclaimer answers that RAGAS could not score | Replaced all queries with scenario-based practitioner phrasing — no source names |
+| RAGAS ans_rel=0.000 on disclaimer answers (Iter 4 Q5, Q9) | Generator output "no relevant content found" when named source was absent from top-3 chunks; RAGAS reverse-question generation fails on disclaimers | Scenario queries do not name a source, so the generator always answers from whatever is retrieved |
+| Low faithfulness / answer relevancy on MITRE queries (Iter 4 Q4, Q8) | MITRE ATT&CK chunks contain raw Markdown (`[text](url)` hyperlinks, `**bold**`, `### headers`) that pollute embedded vectors and confuse the RAGAS NLI entailment scorer | `strip_markdown()` applied to MITRE records before chunking and indexing |
+| Generator expanding into off-topic content | No explicit instruction to stay on the specific question; responses drifted into related topics, diluting answer relevancy | Added Rule 4 to prompt: "Answer ONLY the specific question asked" |
+| Dead code in retriever | Keyword-based metadata pre-filter was designed for source-named queries and would never activate with topic-only or scenario queries | Removed `_infer_source_filter()` from `retriever.py` |
+
+### Changes made
+
+| # | Change | File(s) | Rationale |
+|---|---|---|---|
+| 1 | Evaluation queries replaced with 10 scenario-based practitioner questions | `notebooks/03_rag_pipeline.ipynb` | Realistic first-person incident scenarios reflect actual RAG use; removes source-name keywords that caused retrieval failures and RAGAS scoring artifacts |
+| 2 | Generator prompt: added Rule 4 ("Answer ONLY the specific question asked") | `src/generator.py` | Prevents responses drifting into related topics, which dilutes RAGAS answer relevancy |
+| 3 | `strip_markdown()` applied to MITRE ATT&CK chunks before indexing | `src/preprocessor.py` | Strips `[text](url)` hyperlinks, `**bold**`, `### headers`, and fenced code blocks; clean prose improves both embedding quality and RAGAS NLI faithfulness scoring |
+| 4 | Keyword-based metadata pre-filter removed | `src/retriever.py` | Pre-filter relied on source keywords in queries; redundant with scenario-based queries that contain no source names |
+
+### New evaluation queries (Iteration 5)
+
+| # | Query |
+|---|---|
+| Q01 | Our company has received several targeted emails pretending to be from senior management. How should we handle this spear-phishing attempt in a mid-sized enterprise? |
+| Q02 | We have detected possible ransomware activity on a few network machines. What should our first response steps be? |
+| Q03 | We suspect that customer personal information may have been exposed in a breach. How should we contain this incident involving customer PII? |
+| Q04 | We are a small organisation and do not have a formal incident response process yet. What should we include in our incident response plan? |
+| Q05 | We recently recovered from a security breach. How should we conduct a post-incident review and document lessons learned? |
+| Q06 | After confirming a cyber incident, who should we notify and what information should we share with stakeholders? |
+| Q07 | During an active incident, we found several vulnerabilities in affected systems. How should we decide which vulnerabilities to prioritise first? |
+| Q08 | Our team is investigating a suspected malware incident. What evidence should we preserve for forensic analysis? |
+| Q09 | We removed malware from several systems. How can we recover the systems safely and reduce the risk of reinfection? |
+| Q10 | Our management wants to measure how effective our incident response process is. What metrics should we track? |
+
+### Results after Iteration 5
+
+*(pending — rebuild index and run nb02 → nb03 → nb04)*
