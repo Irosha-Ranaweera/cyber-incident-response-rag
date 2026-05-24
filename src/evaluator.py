@@ -434,7 +434,7 @@ def _evaluate_baseline_v2(
 
 def run_baseline_evaluation(
     baseline_results: List[Dict],
-    model: str = "llama3.2:3b",
+    model: str = "llama3.1:8b",
 ) -> "pd.DataFrame":
     """
     Evaluate baseline (no-RAG) results using AnswerRelevancy only.

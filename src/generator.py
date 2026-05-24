@@ -75,7 +75,7 @@ class OllamaGenerator:
 
     def __init__(
         self,
-        model: str = "llama3.2:3b",
+        model: str = "llama3.1:8b",
         temperature: float = 0.0,
         max_tokens: int = 512,
     ):
@@ -144,7 +144,7 @@ class OllamaGenerator:
 # LangChain-compatible Ollama wrapper (for RAGAS integration)
 # ---------------------------------------------------------------------------
 
-def get_langchain_ollama(model: str = "llama3.2:3b"):
+def get_langchain_ollama(model: str = "llama3.1:8b"):
     """
     Return a LangChain LLM object backed by local Ollama.
     Used by RAGAS for LLM-as-judge evaluation.

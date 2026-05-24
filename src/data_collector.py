@@ -570,6 +570,7 @@ def fetch_mitre_attack(raw_dir: str) -> List[Dict]:
 
     cache_path.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
     logger.info("Extracted %d ATT&CK technique records.", len(records))
+    return records
 
 
 # ---------------------------------------------------------------------------

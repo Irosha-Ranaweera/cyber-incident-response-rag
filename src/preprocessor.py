@@ -78,8 +78,8 @@ def clean_record(record: Dict) -> Dict:
 
 def chunk_text(
     text: str,
-    chunk_size: int = 2000,
-    chunk_overlap: int = 400,
+    chunk_size: int = 800,
+    chunk_overlap: int = 100,
 ) -> List[str]:
     """
     RecursiveCharacterTextSplitter-style chunking.
@@ -145,8 +145,8 @@ def _recursive_split(
 
 def chunk_records(
     records: List[Dict],
-    chunk_size: int = 512,
-    chunk_overlap: int = 50,
+    chunk_size: int = 800,
+    chunk_overlap: int = 100,
 ) -> List[Dict]:
     """Split each record's text into chunks, preserving metadata."""
     chunked: List[Dict] = []
