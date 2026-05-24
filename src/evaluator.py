@@ -118,7 +118,7 @@ def get_metrics_v2():
 # LLM configuration for RAGAS
 # ---------------------------------------------------------------------------
 
-def configure_ragas_llm(model: str = "llama3.2:3b", ragas_version: str = "v1"):
+def configure_ragas_llm(model: str = "llama3.1:8b", ragas_version: str = "v1"):
     """
     Configure RAGAS to use a local Ollama model as its LLM judge.
     Uses langchain-ollama (non-deprecated) for v2 path.
@@ -132,7 +132,7 @@ def configure_ragas_llm(model: str = "llama3.2:3b", ragas_version: str = "v1"):
 
             chat_llm = ChatOllama(model=model, temperature=0.0)
             wrapped_llm = LangchainLLMWrapper(chat_llm)
-            embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+            embeddings = HuggingFaceEmbeddings(model_name="multi-qa-mpnet-base-cos-v1")
             wrapped_emb = LangchainEmbeddingsWrapper(embeddings)
             return wrapped_llm, wrapped_emb
         else:
@@ -156,7 +156,7 @@ def configure_ragas_llm(model: str = "llama3.2:3b", ragas_version: str = "v1"):
 
 def run_ragas_evaluation(
     rag_results: List[Dict],
-    model: str = "llama3.2:3b",
+    model: str = "llama3.1:8b",
 ) -> "pd.DataFrame":
     """
     Run RAGAS evaluation on a list of RAG results.
@@ -244,7 +244,8 @@ def _evaluate_v2(rag_results: List[Dict], llm_judge=None, emb_judge=None) -> "pd
     run_cfg = RunConfig(timeout=180, max_retries=2, max_wait=60)
 
     logger.info("Running RAGAS v2 evaluation with %d metrics…", len(metrics))
-    result = evaluate(dataset=dataset, metrics=metrics, run_config=run_cfg)
+    result = evaluate(dataset=dataset, metrics=metrics, run_config=run_cfg,
+                      allow_nest_asyncio=True)
 
     try:
         df = result.to_pandas()
@@ -415,7 +416,8 @@ def _evaluate_baseline_v2(
                 pass
 
     run_cfg = RunConfig(timeout=180, max_retries=2, max_wait=60)
-    result = evaluate(dataset=dataset, metrics=metrics, run_config=run_cfg)
+    result = evaluate(dataset=dataset, metrics=metrics, run_config=run_cfg,
+                      allow_nest_asyncio=True)
 
     try:
         df = result.to_pandas()

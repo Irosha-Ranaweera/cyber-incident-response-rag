@@ -1451,5 +1451,249 @@ def generate_curated_ir_qa() -> List[Dict]:
             "Measure SLA adherence monthly and include in security operations reports to management."),
     ]
 
+    # ------------------------------------------------------------------
+    # 11. Business Email Compromise (BEC) Response
+    # ------------------------------------------------------------------
+    s = "BEC Response"
+    records += [
+        _qa(s,
+            "What are the immediate containment steps when a business email compromise is discovered?",
+            "Immediately reset the compromised account password and revoke all active sessions and OAuth tokens. "
+            "Block any email forwarding rules created by the attacker — check both inbox rules and transport rules in the mail server. "
+            "Preserve a full export of the mailbox including sent items, deleted items, and forwarding rules before any remediation. "
+            "Identify the attacker's access window from authentication logs and enumerate all emails read, sent, and deleted during that period. "
+            "Notify the account owner and their manager; escalate to finance if any payment-related emails were involved."),
+        _qa(s,
+            "How do attackers maintain persistence inside a compromised email account?",
+            "Common persistence mechanisms include: inbox rules that forward all emails to an external address, "
+            "inbox rules that automatically delete replies to attacker-sent emails, "
+            "delegate access granted to an attacker-controlled account, "
+            "OAuth application consent granted to a malicious third-party app, "
+            "and auto-forwarding configured at the mailbox or transport rule level. "
+            "Audit all of these during BEC investigations, as attackers often use multiple mechanisms simultaneously."),
+        _qa(s,
+            "What indicators of compromise should be searched across the environment after a BEC discovery?",
+            "Search authentication logs for logins from the attacker IP addresses and user-agent strings observed in the compromised account. "
+            "Check whether the attacker accessed SharePoint, OneDrive, or other cloud storage from the same session. "
+            "Identify whether any other accounts were accessed using the same attacker infrastructure. "
+            "Review email logs for messages sent from the compromised account to external parties, especially finance and HR. "
+            "Check for new OAuth application consents granted during the attacker's access window."),
+        _qa(s,
+            "How should BEC incidents involving fraudulent payment instructions be handled?",
+            "Contact the finance team immediately to place a hold on any pending payments initiated from communications during the attacker access window. "
+            "If a payment has already been made, contact the sending bank within hours to attempt a recall — most banks can stop transfers within 24–72 hours if notified promptly. "
+            "File a complaint with law enforcement (FBI IC3 in the US, Action Fraud in the UK). "
+            "Preserve all email evidence showing the fraudulent payment instructions. "
+            "Notify cyber insurance if a policy is in place, as BEC losses are commonly covered."),
+        _qa(s,
+            "What technical controls should be implemented after a BEC incident to prevent recurrence?",
+            "Enable phishing-resistant MFA (FIDO2/hardware key) for all email accounts, especially executives and finance staff. "
+            "Configure conditional access policies to block logins from non-managed devices or high-risk countries. "
+            "Enable mailbox audit logging with a minimum 90-day retention. "
+            "Deploy Microsoft Defender for Office 365 or equivalent for advanced BEC detection using AI-based anomaly detection. "
+            "Implement an out-of-band verification procedure for all payment instruction changes received by email."),
+        _qa(s,
+            "How should DMARC, DKIM and SPF be configured to prevent email domain spoofing in BEC attacks?",
+            "Set SPF to list all authorised sending IP ranges and use a hard-fail (-all) policy. "
+            "Enable DKIM signing for all outbound email from the organisation's mail servers. "
+            "Set DMARC to a quarantine or reject policy (p=quarantine or p=reject) with RUA/RUF reporting addresses to monitor abuse. "
+            "Start with p=none to collect reports, then gradually move to quarantine and reject over 30–90 days. "
+            "Monitor DMARC aggregate reports weekly to detect spoofing attempts targeting the domain."),
+        _qa(s,
+            "What user-awareness training should follow a BEC incident?",
+            "Brief all staff, especially finance and executive assistants, on the specific technique used. "
+            "Train employees to verify payment instruction changes via a phone call to a known number — never a number provided in the email. "
+            "Teach recognition of CEO fraud: urgent tone, requests made outside normal business hours, requests to bypass normal approval processes. "
+            "Run a simulated BEC exercise within 30 days of the incident to test whether staff apply the training. "
+            "Update the incident response playbook to include a BEC-specific section based on the lessons learned."),
+    ]
+
+    # ------------------------------------------------------------------
+    # 12. Persistence and Lateral Movement Detection
+    # ------------------------------------------------------------------
+    s = "Persistence and Lateral Movement"
+    records += [
+        _qa(s,
+            "What MITRE ATT&CK persistence techniques are most commonly used by threat actors after initial access?",
+            "Common persistence mechanisms on Windows include: "
+            "Registry Run keys (HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run), "
+            "scheduled tasks created via schtasks.exe or Task Scheduler, "
+            "Windows services installed via sc.exe or the registry, "
+            "startup folder shortcuts in %APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup, "
+            "DLL side-loading or hijacking using application search order, "
+            "and WMI event subscriptions that execute on system events. "
+            "Detection: monitor registry Run key changes, new scheduled task creation events (Event ID 4698), "
+            "and new service installation events (Event ID 7045)."),
+        _qa(s,
+            "How can defenders detect lateral movement via Pass-the-Hash or Pass-the-Ticket attacks?",
+            "Pass-the-Hash: look for NTLM authentication events (Event ID 4776) from unusual source machines, "
+            "especially those authenticating to multiple systems in a short window. "
+            "Pass-the-Ticket: look for Kerberos ticket requests (Event ID 4768, 4769) for sensitive accounts "
+            "originating from unusual IP addresses or at unusual hours. "
+            "Deploy a Privileged Access Workstation (PAW) model to limit where privileged accounts can authenticate. "
+            "Enable Credential Guard on Windows to protect LSASS memory from credential extraction."),
+        _qa(s,
+            "What network-based indicators indicate lateral movement is occurring?",
+            "SMB connections (port 445) from workstations to servers, especially administrative shares (C$, ADMIN$, IPC$). "
+            "WMI remote execution traffic (port 135 and high ephemeral ports). "
+            "RDP connections (port 3389) between non-jump-server systems. "
+            "Abnormal amounts of DNS queries or LDAP queries from a single host, suggesting directory enumeration. "
+            "Internal port scanning activity detected via firewall or NDR logs. "
+            "Authentication events for the same account from multiple source IPs within minutes."),
+        _qa(s,
+            "How should defenders hunt for attacker persistence after a suspected compromise?",
+            "Run an autoruns scan (Sysinternals Autoruns) on suspected endpoints and compare results against a clean baseline. "
+            "Query all scheduled tasks across the environment using Group Policy or endpoint management tools "
+            "and flag any created after the suspected compromise date. "
+            "Review all new Windows services installed in the past 30 days. "
+            "Audit WMI subscriptions using Get-WMIObject __EventFilter and __EventConsumer. "
+            "Check registry Run keys and Winlogon keys for unexpected entries. "
+            "Review startup folders on all affected systems."),
+        _qa(s,
+            "What Active Directory indicators suggest an attacker is performing domain reconnaissance?",
+            "Abnormal volume of LDAP queries for user accounts, groups, or computer objects from a single host. "
+            "BloodHound-style queries targeting AdminSDHolder, high-value group membership, and ACL information. "
+            "Use of tools like nltest.exe, net group, or dsquery for domain trust enumeration (Event ID 4661). "
+            "Kerberoasting: large number of TGS requests for service accounts with SPNs (Event ID 4769). "
+            "AS-REP Roasting: Kerberos pre-authentication disabled on accounts (Event ID 4768 with RC4 encryption)."),
+        _qa(s,
+            "How can Living-off-the-Land (LotL) techniques used for lateral movement be detected?",
+            "LotL techniques abuse legitimate Windows tools: wmic.exe, powershell.exe, mshta.exe, certutil.exe, "
+            "regsvr32.exe, and PsExec. Detection requires: "
+            "Process creation logging (Event ID 4688 with command-line parameters). "
+            "Script block logging and module logging for PowerShell (Event IDs 4103, 4104). "
+            "Network connections from wmic.exe or mshta.exe are almost always malicious. "
+            "Parent-child process anomalies: winword.exe spawning powershell.exe is a strong indicator. "
+            "Use threat-hunting queries aligned to MITRE ATT&CK T1059 (Command and Scripting Interpreter)."),
+        _qa(s,
+            "What is the recommended order of investigation when lateral movement is detected?",
+            "1. Identify patient-zero: trace the earliest evidence of attacker activity back to the initial entry point. "
+            "2. Map the blast radius: identify all systems the attacker accessed from authentication and process logs. "
+            "3. Identify credentials harvested: check which accounts were used or accessed on compromised systems. "
+            "4. Contain simultaneously: isolate all identified compromised systems from the network. "
+            "5. Preserve: take memory dumps and forensic images of key compromised systems before any remediation. "
+            "6. Assess impact: determine what data was accessed, exfiltrated, or modified on each system."),
+    ]
+
+    # ------------------------------------------------------------------
+    # 13. Attacker Tool Removal and Windows IR
+    # ------------------------------------------------------------------
+    s = "Attacker Tool Removal Windows"
+    records += [
+        _qa(s,
+            "How should incident responders identify attacker-installed tools on a compromised Windows system?",
+            "Begin with memory forensics: capture a memory dump using WinPmem or Magnet RAM Capture "
+            "and analyse with Volatility for injected code, hidden processes, and network connections. "
+            "Compare running processes against known-good baselines using Get-Process and cross-reference with VirusTotal hashes. "
+            "Audit new files dropped in temp directories (C:\\Windows\\Temp, %APPDATA%\\Temp, C:\\Users\\Public). "
+            "Check for DLLs side-loaded by legitimate processes using Process Monitor. "
+            "Review recently modified files in system directories (C:\\Windows\\System32) using last-modified timestamps."),
+        _qa(s,
+            "What steps should be taken to safely remove a backdoor from a Windows system?",
+            "Do not simply delete the malware file first — establish full understanding of persistence mechanisms. "
+            "Document all persistence artefacts: registry keys, scheduled tasks, services, and startup entries associated with the backdoor. "
+            "Disconnect the system from the network before removal to prevent the attacker from receiving removal alerts. "
+            "Remove persistence mechanisms in order: registry keys, scheduled tasks, then services. "
+            "Delete the malware binary and any associated DLLs. "
+            "Verify removal by rebooting in a network-isolated state and confirming the process does not restart. "
+            "Reimaging is preferred over cleaning for critical systems."),
+        _qa(s,
+            "When should a compromised system be reimaged rather than cleaned in place?",
+            "Reimage when: the attacker had SYSTEM-level access, as the entire OS may be compromised. "
+            "Reimage when rootkit-level persistence is suspected — rootkits can survive service removal. "
+            "Reimage when the system held sensitive data that the attacker may have modified. "
+            "Reimage when the attack vector included supply-chain or firmware compromise. "
+            "Clean-in-place may be acceptable only for isolated, non-critical systems where full reimaging is operationally impossible "
+            "and where the scope of compromise is fully understood and limited."),
+        _qa(s,
+            "How should attacker-created local and domain accounts be handled during remediation?",
+            "Enumerate all local accounts created or modified since the suspected compromise date using: "
+            "net user (local) and Get-ADUser -Filter * | Where LastLogonDate (domain). "
+            "Disable attacker-created accounts immediately rather than deleting them — deletion may destroy audit evidence. "
+            "Audit group membership changes: check Administrators, Remote Desktop Users, and Backup Operators for new additions. "
+            "Reset passwords for all accounts the attacker is known to have accessed or harvested. "
+            "For domain accounts used in attacks, consider forcing a domain-wide password reset if the attacker had access to NTDS.dit."),
+        _qa(s,
+            "What log sources should be reviewed to understand attacker activity on a compromised Windows system?",
+            "Windows Security Event Log: logon events (4624, 4625), account management (4720–4726), process creation (4688), "
+            "privilege use (4672), and service installation (7045). "
+            "PowerShell logs: Script Block Logging (4104) and Module Logging (4103). "
+            "Sysmon (if deployed): process creation with command-line parameters, network connections, file creation, and registry modifications. "
+            "Prefetch files (C:\\Windows\\Prefetch): record of executed programs. "
+            "Shimcache (AppCompatCache) and Amcache: record binaries that ran on the system. "
+            "These artefacts collectively allow reconstruction of the full attacker timeline."),
+        _qa(s,
+            "How should LSASS credential dumping be detected and prevented on Windows systems?",
+            "Detection: monitor for process access to lsass.exe by non-system processes using Sysmon Event ID 10. "
+            "Look for execution of known credential-dumping tools: mimikatz, procdump.exe targeting lsass, "
+            "comsvcs.dll loaded via rundll32, and wce.exe. "
+            "Prevention: enable Windows Credential Guard to isolate LSASS in a hypervisor-protected environment. "
+            "Enable Protected Process Light (PPL) for LSASS. "
+            "Deploy Defender Credential Guard on all Windows 10/11 and Server 2016+ systems. "
+            "Use Attack Surface Reduction rules to block credential theft from LSASS."),
+    ]
+
+    # ------------------------------------------------------------------
+    # 14. NIST IR Lifecycle and Procedures
+    # ------------------------------------------------------------------
+    s = "NIST IR Lifecycle"
+    records += [
+        _qa(s,
+            "What are the four phases of the incident response lifecycle according to NIST SP 800-61r2?",
+            "NIST SP 800-61r2 defines four phases: "
+            "1. Preparation: establishing and maintaining an incident response capability, including policies, procedures, tools, and staff training. "
+            "2. Detection and Analysis: identifying potential incidents through monitoring, analysing indicators, and determining the scope and impact. "
+            "3. Containment, Eradication, and Recovery: isolating affected systems, removing the threat, and restoring to normal operations. "
+            "4. Post-Incident Activity: conducting a lessons learned meeting, documenting findings, and updating policies and procedures. "
+            "These phases are cyclical — post-incident findings feed back into preparation."),
+        _qa(s,
+            "What should be included in an incident response policy according to NIST SP 800-61r2?",
+            "The policy should define: the organisation's approach to incident response and its commitment to maintaining capability. "
+            "Mission statement and objectives of the IR function. "
+            "How incidents are defined and classified by severity. "
+            "Roles and responsibilities of the incident response team, IT staff, management, legal, HR, and communications. "
+            "Reporting requirements and escalation paths, including to senior management and external parties. "
+            "Reference to related policies (acceptable use, data classification, business continuity). "
+            "The policy should be reviewed annually and after major incidents."),
+        _qa(s,
+            "What questions should be answered during the post-incident lessons learned meeting?",
+            "Exactly what happened, and at what times? "
+            "How well did staff and management perform in dealing with the incident? "
+            "Were the documented procedures followed? Were they adequate? "
+            "What information was needed sooner? "
+            "Were any steps taken that might have inhibited the recovery? "
+            "What would the staff and management do differently the next time a similar incident occurs? "
+            "How could information sharing with other organisations have helped? "
+            "What corrective actions can prevent similar incidents in future? "
+            "What indicators should be watched for in future to detect this type of incident earlier?"),
+        _qa(s,
+            "How should evidence be collected and preserved according to NIST SP 800-61r2?",
+            "Follow the order of volatility: capture memory first, then running processes, network connections, "
+            "then file system data, and finally archival media. "
+            "Use forensically sound collection methods: create bit-for-bit copies (images) of storage media "
+            "and calculate hash values (MD5 and SHA-256) to verify integrity. "
+            "Document chain of custody for every evidence item: who collected it, when, using what tool, "
+            "and how it was stored and transferred. "
+            "Store evidence in secure, tamper-evident containers. "
+            "Never work directly on original evidence — always work on copies."),
+        _qa(s,
+            "What criteria should be used to prioritise incident response according to NIST SP 800-61r2?",
+            "NIST recommends prioritising based on: "
+            "Functional impact: how much the incident affects business operations (none, minimal, significant, severe). "
+            "Information impact: the sensitivity of data affected (none, privacy breach, proprietary information, classified). "
+            "Recoverability: how difficult it is to recover (regular, supplemented, extended, not recoverable). "
+            "These three factors combined determine overall incident severity and dictate the speed and scale of response. "
+            "Critical systems supporting life safety or revenue should receive priority over non-critical systems."),
+        _qa(s,
+            "How should an organisation structure its computer security incident response team according to NIST?",
+            "NIST SP 800-61r2 describes three CSIRT models: "
+            "Central: a single team handles all incidents — practical for small organisations. "
+            "Distributed: multiple teams handling incidents in their areas, coordinated by a central team — suited to large enterprises. "
+            "Coordinating: the team coordinates response by other teams but lacks authority to impose actions. "
+            "Regardless of model, the team should include representatives from IT, management, legal, HR, "
+            "public relations, and physical security. "
+            "Key roles: team lead, incident handlers, technical specialists, and communications coordinator."),
+    ]
+
     logger.info("Generated %d curated IR Q&A records.", len(records))
     return records
