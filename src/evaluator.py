@@ -241,7 +241,7 @@ def _evaluate_v2(rag_results: List[Dict], llm_judge=None, emb_judge=None) -> "pd
                 pass
 
     # Local Ollama is slower than cloud APIs — raise timeout to 180 s per call
-    run_cfg = RunConfig(timeout=180, max_retries=2, max_wait=60)
+    run_cfg = RunConfig(timeout=300, max_retries=3, max_wait=120)
 
     logger.info("Running RAGAS v2 evaluation with %d metrics…", len(metrics))
     result = evaluate(dataset=dataset, metrics=metrics, run_config=run_cfg,
@@ -415,7 +415,7 @@ def _evaluate_baseline_v2(
             except Exception:
                 pass
 
-    run_cfg = RunConfig(timeout=180, max_retries=2, max_wait=60)
+    run_cfg = RunConfig(timeout=300, max_retries=3, max_wait=120)
     result = evaluate(dataset=dataset, metrics=metrics, run_config=run_cfg,
                       allow_nest_asyncio=True)
 

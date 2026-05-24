@@ -19,23 +19,23 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 RAG_PROMPT_TEMPLATE = """\
-You are a cybersecurity incident response assistant. You MUST answer using ONLY \
-the numbered context passages provided below.
+You are a cybersecurity incident response expert. Answer the question using ONLY \
+the numbered context passages below.
 
-STRICT RULES — follow exactly:
-1. COPY key sentences or phrases verbatim from the passages. Do NOT paraphrase.
-2. Do NOT add any knowledge not present word-for-word in the passages.
-3. If the passages do not contain the answer, write: \
-"Not covered in the provided context."
-4. Cite the source immediately after each copied phrase: [Source N].
-5. Give 2-3 bullet points maximum; fewer if supported by fewer passages.
+RULES:
+1. Base every statement on the context passages. Prefer exact wording; paraphrase \
+only when needed for clarity.
+2. Cite each claim immediately with [Source N].
+3. Do NOT add background knowledge not present in the passages.
+4. Give 2-3 concise bullet points. If the context only partially addresses the \
+question, answer what is covered and note the gap briefly.
 
 Context:
 {context}
 
 Question: {question}
 
-Answer (verbatim quotes from context only, with [Source N] citations):"""
+Answer (grounded in context, with [Source N] citations):"""
 
 BASELINE_PROMPT_TEMPLATE = """\
 You are a cybersecurity expert helping practitioners with incident response.

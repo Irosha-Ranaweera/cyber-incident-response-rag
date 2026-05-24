@@ -1695,5 +1695,121 @@ def generate_curated_ir_qa() -> List[Dict]:
             "Key roles: team lead, incident handlers, technical specialists, and communications coordinator."),
     ]
 
+    # -----------------------------------------------------------------------
+    # Section 15: NIST 800-61r2 Detection and Analysis (boosts Q1)
+    # -----------------------------------------------------------------------
+    records += [
+        _qa("NIST SP 800-61r2 Detection", "What signs and precursors does NIST SP 800-61r2 recommend monitoring to detect incidents?",
+            "NIST SP 800-61r2 recommends monitoring both precursors and indicators. "
+            "Precursors are signs that an incident may occur: vulnerability scanner alerts, web server log entries indicating probes, "
+            "and threat intelligence about new exploits targeting used software. "
+            "Indicators are signs that an incident is occurring or has occurred: "
+            "network IDS alerts, antivirus alerts, unusual outbound traffic, system crashes, "
+            "accounts locking out, and changes to system files. "
+            "Analysts should prioritise indicators based on functional impact, information impact, and recoverability."),
+        _qa("NIST SP 800-61r2 Detection", "What are the initial analysis steps in NIST SP 800-61r2 after a potential incident is detected?",
+            "According to NIST SP 800-61r2, initial analysis involves: "
+            "1) Quickly reviewing available data to confirm the incident is genuine rather than a false positive. "
+            "2) Prioritising the incident based on potential impact to business functions and sensitivity of affected data. "
+            "3) Notifying the appropriate personnel and escalating per the incident response plan. "
+            "4) Documenting all findings, actions taken, and chain of custody for evidence. "
+            "5) Identifying the attack vector, affected systems and users, and estimated scope of compromise."),
+        _qa("NIST SP 800-61r2 Detection", "How should incident handlers document and track incidents according to NIST SP 800-61r2?",
+            "NIST SP 800-61r2 states that documentation is critical throughout the incident response lifecycle. "
+            "Handlers should maintain a detailed incident log recording date and time of each action, "
+            "personnel involved, systems affected, indicators observed, and decisions made. "
+            "An incident tracking system should record incident status, summary, indicators, related incidents, "
+            "actions taken by whom, chain of custody, impact assessment, and comments. "
+            "Accurate records support legal proceedings, lessons learned, and future detection improvements."),
+        _qa("NIST SP 800-61r2 Detection", "What does NIST SP 800-61r2 recommend for prioritising incident response actions?",
+            "NIST SP 800-61r2 recommends prioritising response based on three factors: "
+            "functional impact (effect on business operations — none, minimal, significant, or severe), "
+            "information impact (effect on data confidentiality, integrity, or availability), "
+            "and recoverability (how long and with what resources the organisation can recover). "
+            "High-priority incidents have severe functional impact, high information sensitivity, and difficult recoverability. "
+            "The incident response team should focus resources on highest-priority incidents first."),
+        _qa("NIST SP 800-61r2 Detection", "What network and host analysis techniques does NIST SP 800-61r2 recommend during incident analysis?",
+            "NIST SP 800-61r2 recommends: "
+            "Network analysis — review firewall and router logs, run packet captures, analyse NetFlow data to identify unusual connections. "
+            "Host analysis — check system and application logs, review running processes and open ports, "
+            "look for unusual files, scheduled tasks, or registry entries, and compare file hashes against known-good baselines. "
+            "Correlation — relate host and network indicators across multiple systems to identify lateral movement patterns. "
+            "Analysts should use a dedicated forensic workstation and maintain evidence integrity."),
+        _qa("NIST SP 800-61r2 Detection", "How does NIST SP 800-61r2 define an incident and what distinguishes it from an event?",
+            "NIST SP 800-61r2 defines a computer security incident as a violation or imminent threat of violation of computer security policies, "
+            "acceptable use policies, or standard security practices. "
+            "An event is any observable occurrence in a system or network. "
+            "An adverse event is an event with negative consequences such as a system crash. "
+            "An incident is a type of adverse event that specifically violates security policies, "
+            "distinguishing it from hardware failures or accidental misconfigurations."),
+        _qa("NIST SP 800-61r2 Detection", "What categories of incident indicators does NIST SP 800-61r2 identify?",
+            "NIST SP 800-61r2 identifies these categories of incident indicators: "
+            "Alerts from intrusion detection and prevention systems; "
+            "Antivirus and anti-malware alerts; "
+            "Log analysis findings — unusual login patterns, access to sensitive files, large data transfers; "
+            "Public reports of new vulnerabilities targeting the organisation's technologies; "
+            "Notification from users reporting unusual system behaviour; "
+            "System administrator reports of anomalies; "
+            "and notifications from partner organisations or law enforcement."),
+    ]
+
+    # -----------------------------------------------------------------------
+    # Section 16: Post-Incident Activities and Lessons Learned (boosts Q5)
+    # -----------------------------------------------------------------------
+    records += [
+        _qa("Post-Incident Lessons Learned", "What specific questions should be addressed in a post-incident lessons learned meeting?",
+            "NIST SP 800-61r2 lists these questions for a lessons learned meeting: "
+            "Exactly what happened, and at what times? "
+            "How well did staff and management perform in dealing with the incident? "
+            "Were the documented procedures followed, and were they adequate? "
+            "What information was needed sooner? "
+            "Were any steps taken that might have inhibited recovery? "
+            "What would the staff and management do differently next time? "
+            "How could information sharing with other organisations have been improved? "
+            "What corrective actions can prevent similar incidents in future? "
+            "What additional tools or resources are needed to detect, analyse, and mitigate future incidents?"),
+        _qa("Post-Incident Lessons Learned", "When should post-incident reviews be conducted according to NIST SP 800-61r2?",
+            "NIST SP 800-61r2 recommends holding a lessons learned meeting within several days of the incident being resolved, "
+            "while details are still fresh in participants' minds. "
+            "The meeting should involve all key personnel who participated in the response, including incident handlers, "
+            "system administrators, management, legal counsel, and communications staff as appropriate. "
+            "The output should be a written report summarising what occurred, actions taken, and specific improvement recommendations "
+            "with assigned owners and target completion dates."),
+        _qa("Post-Incident Lessons Learned", "How should organisations use lessons learned to improve their incident response capability?",
+            "NIST SP 800-61r2 states that the lessons learned process should produce: "
+            "updates to the incident response plan and procedures based on gaps found; "
+            "improved detection capabilities by adding new monitoring rules or sensors; "
+            "adjusted security controls to prevent recurrence; "
+            "training improvements for incident response staff; "
+            "updated communication plans and escalation contacts; "
+            "and sharing of relevant threat indicators with partner organisations or ISACs. "
+            "Metrics should be tracked over time: incidents handled, time to detect, time to contain, total damage, and cost of recovery."),
+        _qa("Post-Incident Lessons Learned", "What metrics does NIST SP 800-61r2 recommend tracking across incidents for programme improvement?",
+            "NIST SP 800-61r2 recommends tracking: "
+            "number of incidents handled by category; "
+            "total time spent per incident per phase (detection, containment, eradication, recovery); "
+            "time from incident onset to detection; "
+            "time from detection to containment; "
+            "number of incidents caused by previously known vulnerabilities; "
+            "total monetary damage from incidents; "
+            "and percentage of incidents involving external parties. "
+            "These metrics help management make evidence-based decisions about resource allocation and security investments."),
+        _qa("Post-Incident Lessons Learned", "What activities does NIST SP 800-61r2 include in the post-incident activity phase?",
+            "NIST SP 800-61r2 describes the post-incident activity phase as including: "
+            "holding a lessons learned meeting to review what happened and identify improvements; "
+            "using collected incident data to update policies, procedures, and training; "
+            "retaining evidence per legal and regulatory requirements; "
+            "creating or updating an incident report for management; "
+            "and implementing security improvements to prevent similar incidents. "
+            "This phase closes the incident response lifecycle and feeds improvements back into the preparation phase."),
+        _qa("Post-Incident Lessons Learned", "How should evidence be retained after an incident according to NIST SP 800-61r2?",
+            "NIST SP 800-61r2 states that organisations should establish evidence retention policies before incidents occur. "
+            "Evidence including logs, disk images, memory captures, and network captures should be retained "
+            "consistent with legal, regulatory, and organisational requirements, often at minimum three years. "
+            "If criminal prosecution or civil litigation is anticipated, evidence must be preserved with strict chain of custody "
+            "documentation, and legal counsel should be consulted before any evidence is altered or destroyed. "
+            "All evidence storage media should be labelled with case number, collection date, collector identity, and description."),
+    ]
+
     logger.info("Generated %d curated IR Q&A records.", len(records))
     return records
