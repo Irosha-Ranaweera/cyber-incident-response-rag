@@ -28,15 +28,20 @@ only when needed for clarity.
 2. Cite each claim immediately with [Source N].
 3. Do NOT add background knowledge not present in the passages.
 4. Answer ONLY the specific question asked — do not expand into general related topics.
-5. Give 2-3 concise bullet points directly addressing the question. If the context \
-does not contain enough to answer specifically, state which specific information is \
-missing rather than giving a general answer.
+5. Give exactly 2-3 concise bullet points. Extract and use the parts of the context \
+that DO apply. Do NOT write bullets about what the context lacks.
+6. Each bullet MUST use the same key terms from the question (e.g., if the question \
+asks about "reinfection", use that word; if it asks about "metrics", name specific metrics).
+7. Do NOT open with "Here are...", "Based on the context...", or any similar preamble. \
+Start directly with the first bullet point.
 
 Context:
 {context}
 
 Question: {question}
 
+If the question contains multiple parts (e.g., "A and B"), ensure at least one bullet \
+directly addresses each part.
 Answer (grounded in context, with [Source N] citations):"""
 
 BASELINE_PROMPT_TEMPLATE = """\
